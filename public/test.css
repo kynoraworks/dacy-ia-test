@@ -104,3 +104,5 @@ label.q { font-weight: 600; font-size: 15px; display: block; margin-bottom: 8px;
 .who .lab { display: block; white-space: nowrap; line-height: 1.2; }
 .who input, .who select { height: 42px; box-sizing: border-box; }
 .who input, .who select { font: inherit; font-size: 14px; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(23,23,23,.2); background: #fff; }
+.who select { -webkit-appearance: none; appearance: none; padding-right: 34px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23525252' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 8px; }
