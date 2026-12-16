@@ -1,5 +1,5 @@
 // The test script: who it's for, what each task asks, how the app knows it's done,
-// and "budget": the fewest clicks it takes in this prototype (nav groups start collapsed).
+// and "budget": the fewest clicks it takes in this prototype.
 // "done" gets the prototype state, the messages shown so far in this task, and the screens visited.
 window.TEST = {
   title: 'Dacy: new navigation test',
@@ -28,43 +28,43 @@ window.TEST = {
     {
       id: 'variance', title: 'Find the stocktake gap',
       ask: 'Last week’s stocktake didn’t match what Dacy expected. Find out how much it was off by, and which item had the biggest gap. You don’t need to count anything.',
-      budget: 3, expected: 'Food › Stock › See variance',
+      budget: 2, expected: 'Stock › See variance (or Stock › Stocktakes › 7 Dec)',
       done: (s) => !!(s.drawer && /^Stocktake · 7 Dec/.test(s.drawer.title || ''))
     },
     {
       id: 'shift', title: 'Give someone a shift',
       ask: 'Aisha Rahman can work Tuesday 15 December, 11:00 to 17:00. Give her that shift, and make sure she’s told about it.',
-      budget: 6, expected: 'Operations › Schedule › Aisha, Tue › Save › Publish › Publish',
+      budget: 5, expected: 'Team › Rota › Aisha, Tue › Save › Publish › Publish',
       done: (s, toasts) => toasts.some((t) => /Rota published/.test(t))
     },
     {
       id: 'payroll', title: 'Get hours to payroll',
       ask: 'It’s the end of the week. Get this week’s staff hours to payroll.',
-      budget: 5, expected: 'Operations › Schedule › Timesheets › Export for payroll › Approve and export',
+      budget: 4, expected: 'Team › Timesheets › Export for payroll › Approve and export',
       done: (s, toasts) => toasts.some((t) => /Sent to payroll|Payroll exported/.test(t))
     },
     {
       id: 'foodcost', title: 'Why food cost went up',
       ask: 'Food cost has gone up this month. Find which ingredient got more expensive, and which dishes it affects.',
-      budget: 3, expected: 'Business › Analytics › Food cost',
-      done: (s, toasts, screens) => screens.some((k) => /^reports\|Food cost/.test(k))
+      budget: 2, expected: 'Reports › Food cost',
+      done: (s) => s.view === 'report' && s.reportId === 'Food cost'
     },
     {
       id: 'rtw', title: 'Fill a missing document',
       ask: 'Aisha Rahman’s right to work document is missing. Upload it.',
-      budget: 5, expected: 'Operations › Team › Aisha Rahman › Upload › Upload',
+      budget: 5, expected: 'Team › Staff › Aisha Rahman › Upload › Upload',
       done: (s, toasts) => toasts.some((t) => /Right to work uploaded|Document uploaded|Uploaded/.test(t))
     },
     {
       id: 'bookrules', title: 'Change a booking rule',
       ask: 'From now on, the online booking page should only take tables of up to 6 people. Change it.',
-      budget: 4, expected: 'Customers › Bookings › Booking settings › Save changes',
-      done: (s, toasts) => toasts.some((t) => /Booking settings saved/.test(t))
+      budget: 3, expected: 'Bookings › Booking page › Save changes',
+      done: (s, toasts) => toasts.some((t) => /Booking (settings|page) saved/.test(t))
     },
     {
       id: 'checklist', title: 'Add a checklist',
       ask: 'The kitchen needs its own closing checklist. Add one. Starting from a template is fine.',
-      budget: 5, expected: 'Operations › Checklists › New checklist › Closing › Save checklist',
+      budget: 4, expected: 'Operations › New checklist › Closing › Save checklist',
       done: (s, toasts) => toasts.some((t) => /Checklist saved/.test(t))
     },
     {
@@ -74,7 +74,7 @@ window.TEST = {
     }
   ],
   after: [
-    'The left menu has four groups: Food, Customers, Operations and Business. Was everything where you expected? What wasn’t?',
+    'Was everything where you expected in the left menu? What wasn’t?',
     'Was there a name or label that made you hesitate?',
     'Was there anything you looked for and couldn’t find?',
     'If you could change one thing about how it’s organised, what would it be?'
