@@ -46,7 +46,7 @@ window.TEST = {
     {
       id: 'foodcost', title: 'Why food cost went up',
       ask: 'Food cost has gone up this month. Find which ingredient got more expensive, and which dishes it affects.',
-      budget: 3, expected: 'Business › Reports › Food cost',
+      budget: 3, expected: 'Business › Analytics › Food cost',
       done: (s, toasts, screens) => screens.some((k) => /^reports\|Food cost/.test(k))
     },
     {
