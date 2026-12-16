@@ -13,6 +13,25 @@
 <link rel="stylesheet" href="/test.css">
 </head>
 <body>
+<div id="mobile-block" role="alert">
+  <div class="mb-card">
+    <h1>Please open this on a computer</h1>
+    <p>This test only works on a laptop or desktop. It needs a bigger screen and a microphone.</p>
+    <p>Copy the link and open it on your computer when you're ready.</p>
+    <button type="button" id="mb-copy">Copy link</button>
+  </div>
+</div>
+<style>
+#mobile-block{display:none;position:fixed;inset:0;z-index:99999;background:#f5f5f4;align-items:center;justify-content:center;padding:24px;font-family:inherit}
+#mobile-block .mb-card{max-width:360px;text-align:left}
+#mobile-block h1{font-size:22px;line-height:1.25;margin:0 0 12px;color:#111}
+#mobile-block p{font-size:15px;line-height:1.5;margin:0 0 10px;color:#444}
+#mobile-block button{margin-top:8px;height:44px;padding:0 18px;border:0;border-radius:8px;background:#111;color:#fff;font:inherit;font-size:15px}
+@media (max-width:900px),(pointer:coarse) and (hover:none){#mobile-block{display:flex}body{overflow:hidden}}
+</style>
+<script>
+(function(){var b=document.getElementById('mb-copy');b.onclick=function(){var u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Copied'},function(){prompt('Copy this link',u)})}})();
+<\/script>
 
 <!-- Kynora bar: always above the prototype, never on top of it -->
 <header id="bar" class="bar" aria-label="Test controls">
