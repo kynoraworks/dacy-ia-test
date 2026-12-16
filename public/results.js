@@ -164,7 +164,7 @@
       ${t.typed.length ? '<p class="small">Typed: ' + t.typed.map((x) => '“' + esc(x.value) + '”').filter((v, i, a) => a.indexOf(v) === i).slice(-6).join(', ') + '</p>' : ''}
       </details>`).join('');
     $('detail').innerHTML = `
-      <div style="display:flex;justify-content:space-between;gap:10px"><button class="b back" id="back">← All sessions</button><button class="b" id="del-one" style="color:#B71C1C">Delete this session</button></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="b back" id="back">← All sessions</button><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="b pri" id="for-claude" title="One file with everything Claude needs to read this session and improve the prototype">Download for Claude</button><button class="b" id="del-one" style="color:#B71C1C">Delete this session</button></span></div>
       <div class="panel">
         <h1>Session ${esc(meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</h1>
         <p class="small">${esc(meta.ua || '')} · screen ${esc(meta.vw)}×${esc(meta.vh)} · ${meta.mic ? 'voice recorded' : 'no voice'}${session.done ? '' : ' · <strong>not finished</strong>'}</p>
@@ -210,6 +210,11 @@
         ${(() => { const lastEnd = Math.max(0, ...tasks.map((t) => t.end || 0)); const after = session.said.filter((x) => x.t >= lastEnd); return after.length ? '<h3>Said out loud during the questions</h3><blockquote style="margin:4px 0 12px;padding-left:12px;border-left:3px solid #E5482E">' + after.map((x) => esc(x.text)).join(' ') + '</blockquote>' : ''; })()}
         <p><button class="b" id="dl">Download all raw data (JSON)</button></p></div>`;
     $('back').addEventListener('click', () => { if (player) player.stop(); location.hash = ''; });
+    $('for-claude').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([forClaude(id)], { type: 'text/markdown' }));
+      a.download = 'dacy-test-' + id + '-for-claude.md'; a.click();
+    });
     $('del-one').addEventListener('click', () => { if (player) player.stop(); removeSessions(id); });
     $('dl').addEventListener('click', () => {
       const a = document.createElement('a');
@@ -234,6 +239,39 @@
     const [view, tab, overlay, drawer, modal, flow] = String(k || '').split('|');
     const name = { home: 'Home', stock: 'Stock', ordersheet: 'Order sheet', menu: 'Menu', recipes: 'Recipes', dish: 'Dish', bookings: 'Bookings', orders: 'Orders', team: 'Team', rota: 'Rota', checks: 'Checklists', compliance: 'Compliance', finance: 'Finance', reports: 'Analytics', settings: 'Settings', mywork: 'My work' }[view] || view;
     return [name + (tab ? ' › ' + tab : ''), overlay ? overlay + ' menu' : '', drawer ? 'drawer: ' + drawer.split(':').slice(1).join(':') : '', modal ? modal.replace('modal:', 'dialog: ') : '', flow ? flow.replace('flow:', 'flow: ') : ''].filter(Boolean).join(' · ');
+  }
+
+  // ---------- one file for Claude: everything readable, no screen snapshots ----------
+  function forClaude(id) {
+    const ev = session.events, meta = session.meta, real = tasks.filter((t) => t.id !== 'practice');
+    const startT = tasks.length ? tasks[0].start : 0, at = (t) => fmt(t - startT);
+    const L = [];
+    L.push('# Dacy navigation test: session ' + id, '');
+    L.push('Started ' + (meta.started || '?') + (meta.testRun ? ' · test run' : '') + ' · screen ' + meta.vw + '×' + meta.vh + ' · ' + (meta.mic ? 'voice recorded' : 'no voice') + ' · ' + (session.said.length ? 'transcribed' : 'not transcribed'), '');
+    L.push('Prototype: the Dacy IA prototype (design canvas Main.dc.html). Screens are written as view | tab | menu | drawer | dialog | flow.', '');
+    L.push('## Tasks', '', '| Task | Result | Time | Clicks / fewest | On nothing | Section switches | Pauses >8s | Ease /7 | Comment |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+    for (const t of real) L.push('| ' + [t.title, t.outcome || '', fmt(t.time), t.actions.length + ' / ' + t.budget, t.misclicks, t.hops, t.hesitations, t.ease || '', (t.comment || '').replace(/\|/g, '/')].join(' | ') + ' |');
+    L.push('');
+    for (const t of tasks) {
+      L.push('## ' + (t.id === 'practice' ? 'Practice' : 'Task ' + (t.index + 1)) + ': ' + t.title, '', 'Asked: ' + t.ask, 'Expected path: ' + (t.expected || '–'), 'Result: ' + (t.outcome || '–') + ' in ' + fmt(t.time) + (t.ease ? ' · ease ' + t.ease + '/7' : '') + (t.comment ? ' · wrote: “' + t.comment + '”' : ''), '');
+      L.push('What happened:');
+      const items = [].concat(t.actions.map((a) => ({ t: a.t, s: 'clicked “' + (a.label || '?') + '” → ' + prettyScreen(a.screen) + (a.toast ? ' (message: “' + a.toast + '”)' : '') })),
+        t.clicks.filter((c) => !c.hit).map((c) => ({ t: c.t, s: 'clicked on nothing near “' + (c.label || 'empty space') + '” on ' + prettyScreen(c.screen) })),
+        t.typed.filter((x, i, arr) => i === arr.length - 1 || arr[i + 1].field !== x.field).map((x) => ({ t: x.t, s: 'typed “' + x.value + '” in ' + (x.field || 'a field') })),
+        t.comments.map((c) => ({ t: c.t, s: 'PINNED COMMENT ' + c.n + ' on ' + prettyScreen(c.screen) + ' at (' + c.x + ', ' + c.y + '): “' + c.text + '”' })),
+        t.said.map((x) => ({ t: x.t, s: 'SAID: “' + x.text + '”' })));
+      items.sort((a, b) => a.t - b.t).forEach((x) => L.push('- ' + at(x.t) + ' ' + x.s));
+      if (!items.length) L.push('- nothing');
+      L.push('');
+    }
+    const lastEnd = Math.max(0, ...tasks.map((t) => t.end || 0));
+    L.push('## End questions', '');
+    for (const a of ev.filter((e) => e.type === 'answer')) L.push('**' + a.question + '**', '', a.text ? 'Typed: ' + a.text : 'Typed: nothing', '');
+    const after = session.said.filter((x) => x.t >= lastEnd);
+    if (after.length) L.push('Said out loud during the questions: ' + after.map((x) => x.text).join(' '), '');
+    if (session.said.length) { L.push('## Full transcript', ''); session.said.forEach((x) => L.push('- ' + at(x.t) + ' ' + x.text)); L.push(''); }
+    else if (meta.mic) L.push('## Transcript', '', 'Not transcribed yet: press “Transcribe the recording” on the admin page, then download this file again.', '');
+    return L.join('\n');
   }
 
   // ---------- voice and transcript ----------
