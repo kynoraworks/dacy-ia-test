@@ -15,6 +15,10 @@ export async function POST(request) {
   const body = await request.arrayBuffer();
   if (body.byteLength > MAX) return Response.json({ error: 'too big' }, { status: 413 });
   const type = request.headers.get('content-type') || 'application/octet-stream';
-  await put('sessions/' + sid + '/' + name, body, { access: 'public', contentType: type, addRandomSuffix: true });
+  try {
+    await put('sessions/' + sid + '/' + name, body, { access: 'public', contentType: type, addRandomSuffix: true });
+  } catch (e) {
+    return Response.json({ error: 'storage', detail: String(e && e.message || e) }, { status: 500 });
+  }
   return Response.json({ ok: true });
 }

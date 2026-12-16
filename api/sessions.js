@@ -7,6 +7,7 @@ export async function GET(request) {
   if (!process.env.RESULTS_KEY || key !== process.env.RESULTS_KEY) return Response.json({ error: 'key' }, { status: 401 });
   const sessions = {};
   let cursor;
+  try {
   do {
     const page = await list({ prefix: 'sessions/', cursor, limit: 1000 });
     for (const b of page.blobs) {
@@ -18,5 +19,8 @@ export async function GET(request) {
     }
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
+  } catch (e) {
+    return Response.json({ error: 'storage', detail: String(e && e.message || e) }, { status: 500 });
+  }
   return Response.json({ sessions }, { headers: { 'cache-control': 'no-store' } });
 }

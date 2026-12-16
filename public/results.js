@@ -13,7 +13,9 @@
   async function api(path) {
     const r = await fetch(path, { cache: 'no-store' });
     if (r.status === 401) throw new Error('key');
-    return r.json();
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error === 'storage' ? 'storage: ' + (j.detail || '') : 'server');
+    return j;
   }
   async function loadSession(files) {
     const by = (re) => files.filter((f) => re.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
@@ -68,7 +70,7 @@
     $('login').hidden = true; $('detail').hidden = true; $('list').hidden = false; $('logout').hidden = false;
     $('list').innerHTML = '<div class="panel">Loading sessions…</div>';
     let data;
-    try { data = await api('/api/sessions?key=' + encodeURIComponent(key)); } catch (e) { sessionStorage.removeItem('rk'); $('list').hidden = true; $('login').hidden = false; $('login-msg').textContent = e.message === 'key' ? 'That password didn’t work.' : 'Couldn’t load sessions.'; return; }
+    try { data = await api('/api/sessions?key=' + encodeURIComponent(key)); } catch (e) { sessionStorage.removeItem('rk'); $('list').hidden = true; $('login').hidden = false; $('login-msg').textContent = e.message === 'key' ? 'That password didn’t work.' : /^storage/.test(e.message) ? 'The password is right, but the storage isn’t set up: connect a Blob store to this project in Vercel, then redeploy. (' + e.message.slice(9, 160) + ')' : 'Couldn’t load sessions.'; return; }
     const ids = Object.keys(data.sessions || {}).sort().reverse();
     const head = `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Sessions</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="b" href="/?run=test" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Try the test yourself</a><a class="b" href="/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open the link you’ll send</a>${ids.length ? '<button class="b" id="del-all" style="color:#B71C1C">Delete all sessions</button>' : ''}</div></div>
       <p class="small" style="margin:10px 0 0">Each visit to the test starts a fresh session, so there’s nothing to reset before sending it. “Try the test yourself” marks your run as a test run; delete it here when you’re done.</p></div>`;
