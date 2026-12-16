@@ -146,7 +146,8 @@
     });
     fresh = snap(rt.inst.state);
   }
-  function resetPrototype() { rt.setState(snap(fresh)); }
+  // Each task starts on Home with the prototype reset, but the nav groups stay as the tester left them.
+  function resetPrototype() { const navOpen = rt.inst.state.navOpen; rt.setState(Object.assign(snap(fresh), navOpen ? { navOpen: snap(navOpen) } : {})); }
 
   // ---------- comments, like pins in Figma ----------
   const comments = [];
