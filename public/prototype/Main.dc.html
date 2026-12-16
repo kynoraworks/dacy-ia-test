@@ -35,7 +35,10 @@ a{color:#1a1a1a}a:hover{color:#000}
 <div style="flex: 1; min-height: 0; display: flex">
 
 <nav aria-label="Main" style="width: 232px; flex-shrink: 0; background: #fafafa; border-right: 1px solid #d0d0d0; box-sizing: border-box; display: flex; flex-direction: column">
-<div style="height: 56px; flex-shrink: 0; display: flex; align-items: center; padding: 0 22px; font-weight: 700; font-size: 19px; letter-spacing: -0.01em; box-sizing: border-box">dacy</div>
+<div style="height: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 22px; font-weight: 700; font-size: 19px; letter-spacing: -0.01em; box-sizing: border-box"><span>dacy</span><button onClick="{{openNotifs}}" aria-haspopup="menu" aria-label="Notifications, {{notifCount}} new" style="position: relative; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #1a1a1a">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+<sc-if value="{{hasNotifs}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="position: absolute; top: 6px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #1a1a1a; color: #fff; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{notifCount}}</span></sc-if>
+</button></div>
 <div style="padding: 0 10px 8px">
 <button class="btn" onClick="{{openSites}}" aria-haspopup="menu" aria-label="Location: {{siteName}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; min-height: 40px"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 11px; color: #555">Location</span><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{siteLabel}}</span></span><span aria-hidden="true">▾</span></button>
 </div>
@@ -60,10 +63,7 @@ a{color:#1a1a1a}a:hover{color:#000}
 <span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 50%; background: #d9d9d9; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">{{me.initials}}</span>
 <span style="display: flex; flex-direction: column; min-width: 0; text-align: left"><span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{me.name}}</span><span style="font-size: 12px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{me.roleShort}}</span></span>
 </button>
-<button onClick="{{openNotifs}}" aria-haspopup="menu" aria-label="Notifications, {{notifCount}} new" style="position: relative; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #1a1a1a">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-<sc-if value="{{hasNotifs}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="position: absolute; top: 6px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #1a1a1a; color: #fff; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{notifCount}}</span></sc-if>
-</button>
+
 </div>
 </div>
 </nav>
@@ -1341,7 +1341,7 @@ class Component extends DCLogic {
       sites: { left: '12px', right: 'auto', top: '104px', bottom: 'auto', width: '260px', title: 'Location', items: (p.group ? [M('All locations', () => { this.setState({ overlay: null, site: 'Ember & Oak Islington', allSites: true }); this.go('home'); }), M('Ember & Oak Islington', () => this.setState({ overlay: null, site: 'Ember & Oak Islington', allSites: false })), M('[Second site]', () => this.setState({ overlay: null, site: '[Second site]', allSites: false }))] : [M('Ember & Oak Islington', () => this.setState({ overlay: null }), 'Your only location')]).concat(p.owner ? [M('Add a location', () => { this.go('settings', 'Sites'); this.dr('Site', 'Add a location', { inputs: [['Name', ''], ['Address', ''], ['Clock-in area', '100 m']], saved: 'Location added' }); })] : []) },
       more: { left: 'auto', right: '24px', top: '112px', bottom: 'auto', width: '240px', title: '', items: (s.moreItems || []).map(([l, f]) => M(l, () => { this.setState({ overlay: null }); f(); })) },
       help: { left: '12px', right: 'auto', top: 'auto', bottom: '100px', width: '260px', title: 'Help', items: helpItems },
-      notifs: { left: '240px', right: 'auto', top: 'auto', bottom: '10px', width: '340px', title: 'Notifications', items: notifs },
+      notifs: { left: '240px', right: 'auto', top: '10px', bottom: 'auto', width: '340px', title: 'Notifications', items: notifs },
       account: { left: '12px', right: 'auto', top: 'auto', bottom: '64px', width: '300px', title: p.name + ' · ' + p.role, items: acctItems }
     };
     const mm = MENUS[s.overlay] || { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto', width: '260px', title: '', items: [] };
