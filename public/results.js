@@ -98,9 +98,9 @@
       const done = files.some((f) => f.name === 'done.json');
       const audio = files.filter((f) => /^audio-/.test(f.name));
       const mb = files.reduce((a, f) => a + (f.size || 0), 0) / 1e6;
-      return `<tr><td><button class="b" data-id="${esc(id)}">Open</button></td><td>${esc(meta && meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</td><td>${done ? '<span class="rp ok">Finished</span>' : '<span class="rp meh">Not finished</span>'}${meta && meta.testRun ? ' <span class="rp">Test run</span>' : ''}</td><td>${meta && meta.mic ? 'Yes · ' + audio.length + ' parts' : 'No'}</td><td>${esc(meta ? meta.vw + '×' + meta.vh : '')}</td><td class="num">${mb.toFixed(1)} MB</td><td><button class="b" data-del="${esc(id)}" style="color:#B71C1C">Delete</button></td></tr>`;
+      return `<tr><td><button class="b" data-id="${esc(id)}">Open</button></td><td>${esc(meta && meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</td><td>${esc(meta && meta.who ? [meta.who.name, meta.who.role].filter(Boolean).join(' · ') : '')}</td><td>${done ? '<span class="rp ok">Finished</span>' : '<span class="rp meh">Not finished</span>'}${meta && meta.testRun ? ' <span class="rp">Test run</span>' : ''}</td><td>${meta && meta.mic ? 'Yes · ' + audio.length + ' parts' : 'No'}</td><td>${esc(meta ? meta.vw + '×' + meta.vh : '')}</td><td class="num">${mb.toFixed(1)} MB</td><td><button class="b" data-del="${esc(id)}" style="color:#B71C1C">Delete</button></td></tr>`;
     }));
-    $('list').innerHTML = head + `<div class="panel"><table><thead><tr><th></th><th>Started</th><th>Status</th><th>Voice</th><th>Screen</th><th class="num">Size</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    $('list').innerHTML = head + `<div class="panel"><table><thead><tr><th></th><th>Started</th><th>Who</th><th>Status</th><th>Voice</th><th>Screen</th><th class="num">Size</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
     $('list').querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.id; }));
     $('list').querySelectorAll('button[data-del]').forEach((b) => b.addEventListener('click', () => removeSessions(b.dataset.del)));
     if ($('del-all')) $('del-all').addEventListener('click', () => removeSessions(null));
@@ -166,7 +166,7 @@
     $('detail').innerHTML = `
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="b back" id="back">← All sessions</button><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="b pri" id="for-claude" title="One file with everything Claude needs to read this session and improve the prototype">Download for Claude</button><button class="b" id="del-one" style="color:#B71C1C">Delete this session</button></span></div>
       <div class="panel">
-        <h1>Session ${esc(meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</h1>
+        <h1>Session ${esc(meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}${meta.who && (meta.who.name || meta.who.role) ? ' · ' + esc([meta.who.name, meta.who.role].filter(Boolean).join(', ')) : ''}</h1>
         <p class="small">${esc(meta.ua || '')} · screen ${esc(meta.vw)}×${esc(meta.vh)} · ${meta.mic ? 'voice recorded' : 'no voice'}${session.done ? '' : ' · <strong>not finished</strong>'}</p>
         <div class="tiles">
           <div class="tile"><div class="k">Tasks completed</div><div class="v">${completed} of ${real.length}</div></div>
@@ -247,6 +247,7 @@
     const startT = tasks.length ? tasks[0].start : 0, at = (t) => fmt(t - startT);
     const L = [];
     L.push('# Dacy navigation test: session ' + id, '');
+    L.push('Tester: ' + (meta.who ? [meta.who.name || 'no name', meta.who.role].join(', ') : 'unknown'), '');
     L.push('Started ' + (meta.started || '?') + (meta.testRun ? ' · test run' : '') + ' · screen ' + meta.vw + '×' + meta.vh + ' · ' + (meta.mic ? 'voice recorded' : 'no voice') + ' · ' + (session.said.length ? 'transcribed' : 'not transcribed'), '');
     L.push('Prototype: the Dacy IA prototype (design canvas Main.dc.html). Screens are written as view | tab | menu | drawer | dialog | flow.', '');
     L.push('## Tasks', '', '| Task | Result | Time | Clicks / fewest | On nothing | Section switches | Pauses >8s | Ease /7 | Comment |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |');

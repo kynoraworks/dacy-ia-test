@@ -249,11 +249,13 @@
         <li>how long each task takes, your comments and your answers</li>
       </ul>
       <p class="small">No camera, and nothing outside this page. You can pause at any time. ${esc(T.keep)}</p>
+      <div class="who"><label>Your name <span class="small">(optional)</span><input id="who-name" autocomplete="name" value="${esc(new URLSearchParams(location.search).get('who') || '')}"></label><label>Your role<select id="who-role"><option>Owner</option><option>General or site manager</option><option>Head chef or kitchen</option><option>Front of house</option><option>Bookkeeper or finance</option><option>Other</option></select></label></div>
       <label class="check"><input type="checkbox" id="agree"> <span>I’m happy for ${esc(T.owner)} to record this session.</span></label>
       <div class="krow"><button class="kp verm" id="go" disabled>Continue</button></div>`);
     $('agree').addEventListener('change', (e) => { $('go').disabled = !e.target.checked; });
-    $('go').addEventListener('click', () => { log('consent', { agreed: true, ua: navigator.userAgent }); micStep(); });
+    $('go').addEventListener('click', () => { who = { name: $('who-name').value.trim(), role: $('who-role').value }; log('consent', { agreed: true, ua: navigator.userAgent, who }); micStep(); });
   }
+  let who = { name: '', role: '' };
 
   async function micStep() {
     show(`
@@ -276,7 +278,7 @@
     if (!live) {
       live = true;
       const r = stageBox();
-      save('meta.json', JSON.stringify({ sid, testRun: new URLSearchParams(location.search).get('run') === 'test', started: new Date().toISOString(), ua: navigator.userAgent, vw: Math.round(r.width), vh: Math.round(r.height), dpr: devicePixelRatio, mic: !!stream, tasks: T.tasks.map((x) => ({ id: x.id, title: x.title, ask: x.ask, budget: x.budget, expected: x.expected || '' })), after: T.after }));
+      save('meta.json', JSON.stringify({ sid, who, testRun: new URLSearchParams(location.search).get('run') === 'test', started: new Date().toISOString(), ua: navigator.userAgent, vw: Math.round(r.width), vh: Math.round(r.height), dpr: devicePixelRatio, mic: !!stream, tasks: T.tasks.map((x) => ({ id: x.id, title: x.title, ask: x.ask, budget: x.budget, expected: x.expected || '' })), after: T.after }));
       startAudio();
       showMic();
     }
@@ -298,7 +300,22 @@
 
   // ---------- running a task ----------
   let doneTimer = null;
+  // Each task is shown big in the middle first, then moves into the bar when they start.
   function runTask(t, i) {
+    show(`
+      <div class="kicker">${i < 0 ? 'Practice task' : 'Task ' + (i + 1) + ' of ' + T.tasks.length}</div>
+      <h2 class="t-big" id="ov-title">${esc(t.title)}</h2>
+      <p class="ask-big">${esc(t.ask)}</p>
+      <p class="small">It stays in the bar at the top while you work. You start on Home.</p>
+      <div class="krow"><button class="kp verm" id="begin">Start task</button></div>`);
+    card.classList.add('task-intro');
+    $('begin').addEventListener('click', () => {
+      card.classList.add('fly');
+      setTimeout(() => { card.classList.remove('fly', 'task-intro'); beginTask(t, i); $('task').classList.remove('flash'); void $('task').offsetWidth; $('task').classList.add('flash'); }, 450);
+    });
+    $('begin').focus();
+  }
+  function beginTask(t, i) {
     task = t; taskIndex = i; toasts = []; screens = [];
     resetPrototype();
     screens.push(screenKey(rt.inst.state));
