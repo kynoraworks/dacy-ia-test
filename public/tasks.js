@@ -28,19 +28,19 @@ window.TEST = {
     {
       id: 'variance', title: 'Find the stocktake gap',
       ask: 'Last week’s stocktake didn’t match what Dacy expected. Find out how much it was off by, and which item had the biggest gap. You don’t need to count anything.',
-      budget: 2, expected: 'Stock › See variance (or Stock › Stocktakes › 7 Dec)',
+      budget: 2, expected: 'Stock › See variance (or Stock › ⋮ › Past stocktakes)',
       done: (s) => !!(s.drawer && /^Stocktake · 7 Dec/.test(s.drawer.title || ''))
     },
     {
       id: 'shift', title: 'Give someone a shift',
       ask: 'Aisha Rahman can work Tuesday 15 December, 11:00 to 17:00. Give her that shift, and make sure she’s told about it.',
-      budget: 5, expected: 'Team › Rota › Aisha, Tue › Save › Publish › Publish',
+      budget: 5, expected: 'Schedule & team › Rota › Aisha, Tue › Save › Publish › Publish',
       done: (s, toasts) => toasts.some((t) => /Rota published/.test(t))
     },
     {
       id: 'payroll', title: 'Get hours to payroll',
       ask: 'It’s the end of the week. Get this week’s staff hours to payroll.',
-      budget: 4, expected: 'Team › Timesheets › Export for payroll › Approve and export',
+      budget: 4, expected: 'Schedule & team › Timesheets › Export for payroll › Approve and export',
       done: (s, toasts) => toasts.some((t) => /Sent to payroll|Payroll exported/.test(t))
     },
     {
@@ -52,7 +52,7 @@ window.TEST = {
     {
       id: 'rtw', title: 'Fill a missing document',
       ask: 'Aisha Rahman’s right to work document is missing. Upload it.',
-      budget: 5, expected: 'Team › Staff › Aisha Rahman › Upload › Upload',
+      budget: 5, expected: 'Schedule & team › Staff › Aisha Rahman › Upload › Upload',
       done: (s, toasts) => toasts.some((t) => /Right to work uploaded|Document uploaded|Uploaded/.test(t))
     },
     {
