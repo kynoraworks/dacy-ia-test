@@ -1,7 +1,7 @@
 {
   "outputDirectory": "public",
   "cleanUrls": true,
-  "rewrites": [{ "source": "/admin", "destination": "/results.html" }],
+  "rewrites": [{ "source": "/admin", "destination": "/results" }],
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Permissions-Policy", "value": "microphone=(self), camera=()" }] }
   ]
