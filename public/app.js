@@ -249,7 +249,7 @@
         <li>how long each task takes, your comments and your answers</li>
       </ul>
       <p class="small">No camera, and nothing outside this page. You can pause at any time. ${esc(T.keep)}</p>
-      <div class="who"><label>Your name <span class="small">(optional)</span><input id="who-name" autocomplete="name" value="${esc(new URLSearchParams(location.search).get('who') || '')}"></label><label>Your role<select id="who-role"><option>Owner</option><option>General or site manager</option><option>Head chef or kitchen</option><option>Front of house</option><option>Bookkeeper or finance</option><option>Other</option></select></label></div>
+      <div class="who"><label><span class="lab">Your name <span class="small">(optional)</span></span><input id="who-name" autocomplete="name" value="${esc(new URLSearchParams(location.search).get('who') || '')}"></label><label><span class="lab">Your role</span><select id="who-role"><option>Owner</option><option>General or site manager</option><option>Head chef or kitchen</option><option>Front of house</option><option>Bookkeeper or finance</option><option>Other</option></select></label></div>
       <label class="check"><input type="checkbox" id="agree"> <span>I’m happy for ${esc(T.owner)} to record this session.</span></label>
       <div class="krow"><button class="kp verm" id="go" disabled>Continue</button></div>`);
     $('agree').addEventListener('change', (e) => { $('go').disabled = !e.target.checked; });

@@ -99,6 +99,8 @@ label.q { font-weight: 600; font-size: 15px; display: block; margin-bottom: 8px;
 .card.fly { transition: transform .45s cubic-bezier(.5,0,.2,1), opacity .45s; transform: translateY(-42vh) scale(.5); opacity: 0; }
 .task.flash { animation: taskflash 1.6s ease-out; border-radius: 10px; }
 @keyframes taskflash { 0% { background: rgba(240,122,69,.35); box-shadow: 0 0 0 8px rgba(240,122,69,.35); } 100% { background: transparent; box-shadow: 0 0 0 8px rgba(240,122,69,0); } }
-.who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.who label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.who label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.who .lab { display: block; white-space: nowrap; line-height: 1.2; }
+.who input, .who select { height: 42px; box-sizing: border-box; }
 .who input, .who select { font: inherit; font-size: 14px; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(23,23,23,.2); background: #fff; }
