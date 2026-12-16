@@ -16,20 +16,20 @@ window.TEST = {
     {
       id: 'receive', title: 'Check in a delivery',
       ask: 'A delivery from Matthew Clark has just arrived at the back door. Check it in so stock is up to date.',
-      budget: 2, expected: 'Home › Arriving and to order › Receive › Receive, bill later',
+      budget: 2, expected: 'Home › Arriving today › Receive › Receive, bill later',
       done: (s, toasts) => toasts.some((t) => /Delivery received|Received · stock/.test(t))
     },
     {
       id: 'order', title: 'Order what’s running low',
       ask: 'Brioche buns are running low before a busy Friday. Order more, and send the orders to your suppliers.',
-      budget: 3, expected: 'Home › Order sheet › Send orders › Send',
+      budget: 3, expected: 'Home › Running low › Order sheet › Send orders › Send',
       done: (s, toasts) => toasts.some((t) => /orders? sent/i.test(t))
     },
     {
       id: 'variance', title: 'Find the stocktake gap',
-      ask: 'Last week’s stocktake didn’t match what Dacy expected. Find out how much it was off by, and which item had the biggest gap.',
+      ask: 'Last week’s stocktake didn’t match what Dacy expected. Find out how much it was off by, and which item had the biggest gap. You don’t need to count anything.',
       budget: 3, expected: 'Food › Stock › See variance',
-      done: (s) => !!(s.drawer && /^Stocktake ·/.test(s.drawer.title || ''))
+      done: (s) => !!(s.drawer && /^Stocktake · 7 Dec/.test(s.drawer.title || ''))
     },
     {
       id: 'shift', title: 'Give someone a shift',
@@ -40,7 +40,7 @@ window.TEST = {
     {
       id: 'payroll', title: 'Get hours to payroll',
       ask: 'It’s the end of the week. Get this week’s staff hours to payroll.',
-      budget: 6, expected: 'Home › Approve hours, then Operations › Rota › Timesheets › Send to payroll › Send',
+      budget: 5, expected: 'Operations › Rota › Timesheets › Send to payroll › Approve and send',
       done: (s, toasts) => toasts.some((t) => /Sent to payroll|Payroll exported/.test(t))
     },
     {
