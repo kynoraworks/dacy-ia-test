@@ -21,9 +21,9 @@ window.TEST = {
     },
     {
       id: 'order', title: 'Order what’s running low',
-      ask: 'Brioche buns are running low before a busy Friday. Order more, and send the orders to your suppliers.',
-      budget: 3, expected: 'Home › Running low › Order sheet › Send orders › Send',
-      done: (s, toasts) => toasts.some((t) => /orders? sent/i.test(t))
+      ask: 'Brioche buns are running low before a busy Friday. Order more from the bakery. Imagine you’ve just phoned them: record that the order is placed.',
+      budget: 4, expected: 'Home › Running low › Order sheet › Save as drafts › Mark as ordered › Mark as ordered',
+      done: (s, toasts) => toasts.some((t) => /marked as ordered/i.test(t))
     },
     {
       id: 'variance', title: 'Find the stocktake gap',
@@ -34,26 +34,38 @@ window.TEST = {
     {
       id: 'shift', title: 'Give someone a shift',
       ask: 'Aisha Rahman can work Tuesday 15 December, 11:00 to 17:00. Give her that shift, and make sure she’s told about it.',
-      budget: 6, expected: 'Operations › Rota › Aisha, Tue › Save › Publish › Publish',
+      budget: 6, expected: 'Operations › Schedule › Aisha, Tue › Save › Publish › Publish',
       done: (s, toasts) => toasts.some((t) => /Rota published/.test(t))
     },
     {
       id: 'payroll', title: 'Get hours to payroll',
       ask: 'It’s the end of the week. Get this week’s staff hours to payroll.',
-      budget: 5, expected: 'Operations › Rota › Timesheets › Send to payroll › Approve and send',
+      budget: 5, expected: 'Operations › Schedule › Timesheets › Send to payroll › Approve and send',
       done: (s, toasts) => toasts.some((t) => /Sent to payroll|Payroll exported/.test(t))
     },
     {
       id: 'foodcost', title: 'Why food cost went up',
       ask: 'Food cost has gone up this month. Find which ingredient got more expensive, and which dishes it affects.',
-      budget: 3, expected: 'Business › Finance › Food cost',
-      done: (s, toasts, screens) => screens.some((k) => /^finance\|Food cost/.test(k))
+      budget: 3, expected: 'Business › Reports › Food cost',
+      done: (s, toasts, screens) => screens.some((k) => /^reports\|Food cost/.test(k))
     },
     {
       id: 'rtw', title: 'Fill a missing document',
       ask: 'Aisha Rahman’s right to work document is missing. Upload it.',
       budget: 5, expected: 'Operations › Team › Aisha Rahman › Upload › Upload',
       done: (s, toasts) => toasts.some((t) => /Right to work uploaded|Document uploaded|Uploaded/.test(t))
+    },
+    {
+      id: 'bookrules', title: 'Change a booking rule',
+      ask: 'From now on, the online booking page should only take tables of up to 6 people. Change it.',
+      budget: 4, expected: 'Customers › Bookings › Booking settings › Save changes',
+      done: (s, toasts) => toasts.some((t) => /Booking settings saved/.test(t))
+    },
+    {
+      id: 'checklist', title: 'Add a checklist',
+      ask: 'The kitchen needs its own closing checklist. Add one. Starting from a template is fine.',
+      budget: 5, expected: 'Operations › Checklists › New checklist › Closing › Save checklist',
+      done: (s, toasts) => toasts.some((t) => /Checklist saved/.test(t))
     },
     {
       id: 'lookup', title: 'Look something up fast',
