@@ -31,6 +31,7 @@ button { font: inherit; }
 .mic-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--verm); box-shadow: 0 0 0 0 rgba(229,72,46,.7); animation: pulse 1.6s infinite; flex: none; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(229,72,46,0); } 100% { box-shadow: 0 0 0 0 rgba(229,72,46,0); } }
 .mic-text { font-size: 12.5px; white-space: nowrap; }
+#wave { width: 88px; height: 26px; display: block; flex: none; }
 .mic-pause { height: 30px; padding: 0 12px; border-radius: 999px; border: 0; background: rgba(243,239,230,.14); color: var(--paper); cursor: pointer; font-size: 12.5px; }
 .mic-pause:hover { background: rgba(243,239,230,.24); }
 .mic.off .mic-dot { background: #A7A7A2; animation: none; }
@@ -81,7 +82,7 @@ button { font: inherit; }
 .check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; padding: 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px rgba(23,23,23,.08); cursor: pointer; }
 .check input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--verm); }
 .recbox { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--chip); color: var(--paper); }
-.recbox canvas { flex: 1 1 auto; height: 40px; width: 100%; }
+.recbox canvas { flex: 1 1 auto; min-width: 0; height: 40px; width: 100%; display: block; }
 .recbox .mic-dot { width: 10px; height: 10px; }
 .scale { display: flex; gap: 6px; flex-wrap: wrap; }
 .scale button { width: 50px; height: 46px; border-radius: 12px; border: 0; background: #fff; box-shadow: inset 0 0 0 1px rgba(23,23,23,.14); cursor: pointer; font-size: 15px; font-weight: 500; }

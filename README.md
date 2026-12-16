@@ -12,13 +12,15 @@ The results page shows, per session: tasks against the fewest clicks each takes,
 ## Pages
 
 - `/` the test. Send this link to the tester.
-- `/results` the results. Asks for the results key.
+- `/admin` (or `/results`) the admin page, for Kynora and the Dacy team. Asks for the password, which is the `RESULTS_KEY` you set in Vercel. From there you can open each session, try the test yourself as a marked test run (`/?run=test`), and delete one session or all of them.
+
+Every visit to `/` starts a new session, so nothing needs resetting before you send the link: just delete your own test runs on `/admin`.
 
 ## Deploying on Vercel
 
 1. Push this folder to its own GitHub repo and import it in Vercel. No framework, no build step: `vercel.json` serves `public/` and the two functions in `api/`.
 2. In the Vercel project, open **Storage › Create › Blob** and connect the store to the project. That adds `BLOB_READ_WRITE_TOKEN` for you.
-3. In **Settings › Environment Variables**, add `RESULTS_KEY`, any long random string. You type it on `/results`.
+3. In **Settings › Environment Variables**, add `RESULTS_KEY`. It's the admin password you type on `/admin`. It lives only in Vercel, never in this code, so the repo being public doesn't reveal it.
 4. Redeploy, open the site and run through it once yourself before sending the link.
 
 The microphone only works over HTTPS, which Vercel gives you.

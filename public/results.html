@@ -4,17 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Results · Prototype test · Kynora</title>
+<title>Admin · Prototype test · Kynora</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#F3EFE6">
 <link rel="stylesheet" href="/results.css">
 </head>
 <body>
-<header class="top"><div style="display:flex;align-items:center;gap:12px"><svg class="logo" viewBox="300 295 2400 318" role="img" aria-label="Kynora"><path fill="currentColor" d="M541.075,444.903l176.962,162.473h-158.078l-98.361-97.486-47.425,39.082v58.404h-114.173v-307.375h114.173v120.309l141.391-120.309h162.473l-176.962,144.902Z"/><path fill="currentColor" d="M667.951,300.001h131.726l81.674,114.164,81.683-114.164h131.726l-156.318,206.379v100.996h-114.173v-100.996l-156.318-206.379Z"/><path fill="currentColor" d="M1499.585,300.001v307.375h-149.306l-132.601-181.357v181.357h-114.173v-307.375h149.297l132.619,181.349v-181.349h114.164Z"/><path fill="currentColor" d="M1508.322,453.246c0-106.705,57.957-157.64,193.203-157.64s193.221,51.374,193.221,157.64-58.404,158.525-193.221,158.525-193.203-51.383-193.203-158.525ZM1780.563,453.246c0-32.052-11.416-61.039-79.039-61.039s-79.039,28.55-79.039,61.039c0,32.936,11.863,61.915,79.039,61.915s79.039-29.416,79.039-61.915Z"/><path fill="currentColor" d="M2212.634,519.118l54.438,88.258h-135.245l-42.592-72.018h-67.176v72.018h-114.164v-307.375h241.512c69.802,0,117.665,49.176,117.665,117.674,0,44.79-20.635,81.683-54.438,101.443ZM2022.058,438.757h105.391c11.416,0,25.459,0,25.459-21.082s-14.043-21.073-25.459-21.073h-105.391v42.155Z"/><path fill="currentColor" d="M2553.338,552.045h-130.85l-21.082,55.331h-125.58l127.331-307.375h169.512l127.331,307.375h-125.58l-21.082-55.331ZM2523.484,473.006l-35.571-93.966-35.571,93.966h71.142Z"/></svg><span class="tagm">Prototype test · results</span></div><span class="small">Dacy navigation</span></header>
+<header class="top"><div style="display:flex;align-items:center;gap:12px"><svg class="logo" viewBox="300 295 2400 318" role="img" aria-label="Kynora"><path fill="currentColor" d="M541.075,444.903l176.962,162.473h-158.078l-98.361-97.486-47.425,39.082v58.404h-114.173v-307.375h114.173v120.309l141.391-120.309h162.473l-176.962,144.902Z"/><path fill="currentColor" d="M667.951,300.001h131.726l81.674,114.164,81.683-114.164h131.726l-156.318,206.379v100.996h-114.173v-100.996l-156.318-206.379Z"/><path fill="currentColor" d="M1499.585,300.001v307.375h-149.306l-132.601-181.357v181.357h-114.173v-307.375h149.297l132.619,181.349v-181.349h114.164Z"/><path fill="currentColor" d="M1508.322,453.246c0-106.705,57.957-157.64,193.203-157.64s193.221,51.374,193.221,157.64-58.404,158.525-193.221,158.525-193.203-51.383-193.203-158.525ZM1780.563,453.246c0-32.052-11.416-61.039-79.039-61.039s-79.039,28.55-79.039,61.039c0,32.936,11.863,61.915,79.039,61.915s79.039-29.416,79.039-61.915Z"/><path fill="currentColor" d="M2212.634,519.118l54.438,88.258h-135.245l-42.592-72.018h-67.176v72.018h-114.164v-307.375h241.512c69.802,0,117.665,49.176,117.665,117.674,0,44.79-20.635,81.683-54.438,101.443ZM2022.058,438.757h105.391c11.416,0,25.459,0,25.459-21.082s-14.043-21.073-25.459-21.073h-105.391v42.155Z"/><path fill="currentColor" d="M2553.338,552.045h-130.85l-21.082,55.331h-125.58l127.331-307.375h169.512l127.331,307.375h-125.58l-21.082-55.331ZM2523.484,473.006l-35.571-93.966-35.571,93.966h71.142Z"/></svg><span class="tagm">Prototype test · results</span></div><span style="display:flex;gap:10px;align-items:center"><span class="small">Dacy navigation · admin</span><button class="b" id="logout" hidden>Log out</button></span></header>
 <main id="main">
   <section id="login" class="panel narrow">
-    <h1>Results</h1>
+    <h1>Admin</h1>
+    <p class="small" style="margin:0 0 14px">For Kynora and the Dacy team: test results, and resetting before a test.</p>
     <form id="login-form">
-      <label for="key">Results key</label>
+      <label for="key">Password</label>
       <input id="key" type="password" autocomplete="current-password" required>
       <button class="b pri" type="submit">Open</button>
       <p id="login-msg" class="small" role="alert"></p>

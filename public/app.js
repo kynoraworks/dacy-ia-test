@@ -65,7 +65,8 @@
     if (analyser) analyser.getByteFrequencyData(waveData);
     for (const cv of waves) {
       if (!cv.isConnected) { waves.delete(cv); continue; }
-      const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+      // Size from CSS, never from the canvas's own pixel size, or it grows every frame on high-density screens.
+      const dpr = devicePixelRatio || 1, box = cv.getBoundingClientRect(), w = Math.round(box.width), h = Math.round(box.height);
       if (!w || !h) continue;
       if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
       const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
@@ -274,7 +275,7 @@
     if (!live) {
       live = true;
       const r = stageBox();
-      save('meta.json', JSON.stringify({ sid, started: new Date().toISOString(), ua: navigator.userAgent, vw: Math.round(r.width), vh: Math.round(r.height), dpr: devicePixelRatio, mic: !!stream, tasks: T.tasks.map((x) => ({ id: x.id, title: x.title, ask: x.ask, budget: x.budget, expected: x.expected || '' })), after: T.after }));
+      save('meta.json', JSON.stringify({ sid, testRun: new URLSearchParams(location.search).get('run') === 'test', started: new Date().toISOString(), ua: navigator.userAgent, vw: Math.round(r.width), vh: Math.round(r.height), dpr: devicePixelRatio, mic: !!stream, tasks: T.tasks.map((x) => ({ id: x.id, title: x.title, ask: x.ask, budget: x.budget, expected: x.expected || '' })), after: T.after }));
       startAudio();
       showMic();
     }

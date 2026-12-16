@@ -65,28 +65,40 @@
 
   // ---------- list ----------
   async function showList() {
-    $('login').hidden = true; $('detail').hidden = true; $('list').hidden = false;
+    $('login').hidden = true; $('detail').hidden = true; $('list').hidden = false; $('logout').hidden = false;
     $('list').innerHTML = '<div class="panel">Loading sessions…</div>';
     let data;
-    try { data = await api('/api/sessions?key=' + encodeURIComponent(key)); } catch (e) { sessionStorage.removeItem('rk'); $('list').hidden = true; $('login').hidden = false; $('login-msg').textContent = e.message === 'key' ? 'That key didn’t work.' : 'Couldn’t load sessions.'; return; }
+    try { data = await api('/api/sessions?key=' + encodeURIComponent(key)); } catch (e) { sessionStorage.removeItem('rk'); $('list').hidden = true; $('login').hidden = false; $('login-msg').textContent = e.message === 'key' ? 'That password didn’t work.' : 'Couldn’t load sessions.'; return; }
     const ids = Object.keys(data.sessions || {}).sort().reverse();
-    if (!ids.length) { $('list').innerHTML = '<div class="panel"><h1>No sessions yet</h1><p>Once someone takes the test, their session shows here.</p></div>'; return; }
+    const head = `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Sessions</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="b" href="/?run=test" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Try the test yourself</a><a class="b" href="/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open the link you’ll send</a>${ids.length ? '<button class="b" id="del-all" style="color:#B71C1C">Delete all sessions</button>' : ''}</div></div>
+      <p class="small" style="margin:10px 0 0">Each visit to the test starts a fresh session, so there’s nothing to reset before sending it. “Try the test yourself” marks your run as a test run; delete it here when you’re done.</p></div>`;
+    if (!ids.length) { $('list').innerHTML = head + '<div class="panel"><h2>No sessions yet</h2><p>Once someone takes the test, their session shows here.</p></div>'; return; }
     const rows = await Promise.all(ids.map(async (id) => {
       const files = data.sessions[id];
       const meta = await fetchJson(files.find((f) => f.name === 'meta.json'));
       const done = files.some((f) => f.name === 'done.json');
       const audio = files.filter((f) => /^audio-/.test(f.name));
       const mb = files.reduce((a, f) => a + (f.size || 0), 0) / 1e6;
-      return `<tr><td><button class="b" data-id="${esc(id)}">Open</button></td><td>${esc(meta && meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</td><td>${done ? '<span class="rp ok">Finished</span>' : '<span class="rp meh">Not finished</span>'}</td><td>${meta && meta.mic ? 'Yes · ' + audio.length + ' parts' : 'No'}</td><td>${esc(meta ? meta.vw + '×' + meta.vh : '')}</td><td class="num">${mb.toFixed(1)} MB</td></tr>`;
+      return `<tr><td><button class="b" data-id="${esc(id)}">Open</button></td><td>${esc(meta && meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</td><td>${done ? '<span class="rp ok">Finished</span>' : '<span class="rp meh">Not finished</span>'}${meta && meta.testRun ? ' <span class="rp">Test run</span>' : ''}</td><td>${meta && meta.mic ? 'Yes · ' + audio.length + ' parts' : 'No'}</td><td>${esc(meta ? meta.vw + '×' + meta.vh : '')}</td><td class="num">${mb.toFixed(1)} MB</td><td><button class="b" data-del="${esc(id)}" style="color:#B71C1C">Delete</button></td></tr>`;
     }));
-    $('list').innerHTML = `<div class="panel"><h1>Sessions</h1><table><thead><tr><th></th><th>Started</th><th>Status</th><th>Voice</th><th>Screen</th><th class="num">Size</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    $('list').innerHTML = head + `<div class="panel"><table><thead><tr><th></th><th>Started</th><th>Status</th><th>Voice</th><th>Screen</th><th class="num">Size</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
     $('list').querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.id; }));
+    $('list').querySelectorAll('button[data-del]').forEach((b) => b.addEventListener('click', () => removeSessions(b.dataset.del)));
+    if ($('del-all')) $('del-all').addEventListener('click', () => removeSessions(null));
+  }
+
+  async function removeSessions(id) {
+    const msg = id ? 'Delete this session? Its recording, clicks and answers go for good.' : 'Delete every session? All recordings, clicks and answers go for good.';
+    if (!window.confirm(msg)) return;
+    const r = await fetch('/api/delete?key=' + encodeURIComponent(key) + (id ? '&sid=' + encodeURIComponent(id) : '&all=1'), { method: 'POST' });
+    if (!r.ok) { alert('Couldn’t delete. Try again.'); return; }
+    if (location.hash) location.hash = ''; else showList();
   }
 
   // ---------- detail ----------
   let session = null, tasks = [], player = null;
   async function showDetail(id) {
-    $('login').hidden = true; $('list').hidden = true; $('detail').hidden = false;
+    $('login').hidden = true; $('list').hidden = true; $('detail').hidden = false; $('logout').hidden = false;
     $('detail').innerHTML = '<div class="panel">Loading session…</div>';
     let data;
     try { data = await api('/api/sessions?key=' + encodeURIComponent(key)); } catch (e) { location.hash = ''; return; }
@@ -130,7 +142,7 @@
       ${t.typed.length ? '<p class="small">Typed: ' + t.typed.map((x) => '“' + esc(x.value) + '”').filter((v, i, a) => a.indexOf(v) === i).slice(-6).join(', ') + '</p>' : ''}
       </details>`).join('');
     $('detail').innerHTML = `
-      <div><button class="b back" id="back">← All sessions</button></div>
+      <div style="display:flex;justify-content:space-between;gap:10px"><button class="b back" id="back">← All sessions</button><button class="b" id="del-one" style="color:#B71C1C">Delete this session</button></div>
       <div class="panel">
         <h1>Session ${esc(meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</h1>
         <p class="small">${esc(meta.ua || '')} · screen ${esc(meta.vw)}×${esc(meta.vh)} · ${meta.mic ? 'voice recorded' : 'no voice'}${session.done ? '' : ' · <strong>not finished</strong>'}</p>
@@ -170,6 +182,7 @@
       <div class="panel"><h2>Answers at the end</h2>${answers.length ? answers.map((a) => `<h3>${esc(a.question)}</h3><p>${esc(a.text) || '<span class="small">No typed answer (check the recording).</span>'}</p>`).join('') : '<p class="small">Not answered.</p>'}
         <p><button class="b" id="dl">Download all raw data (JSON)</button></p></div>`;
     $('back').addEventListener('click', () => { if (player) player.stop(); location.hash = ''; });
+    $('del-one').addEventListener('click', () => { if (player) player.stop(); removeSessions(id); });
     $('dl').addEventListener('click', () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ meta, events: ev }, null, 1)], { type: 'application/json' }));
@@ -368,6 +381,7 @@
     const id = location.hash.slice(1);
     if (id) showDetail(id); else showList();
   }
+  $('logout').addEventListener('click', () => { sessionStorage.removeItem('rk'); key = ''; location.hash = ''; $('logout').hidden = true; route(); });
   $('login-form').addEventListener('submit', (e) => { e.preventDefault(); key = $('key').value.trim(); sessionStorage.setItem('rk', key); route(); });
   window.addEventListener('hashchange', route);
   route();

@@ -23,6 +23,14 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ ok: true }));
   }
+  if (url.pathname === '/api/delete' && req.method === 'POST') {
+    if (url.searchParams.get('key') !== KEY) { res.writeHead(401); return res.end('{"error":"key"}'); }
+    const sid = safe(url.searchParams.get('sid'));
+    if (url.searchParams.get('all') === '1') fs.rmSync(DATA, { recursive: true, force: true });
+    else if (sid) fs.rmSync(path.join(DATA, sid), { recursive: true, force: true });
+    res.writeHead(200, { 'content-type': 'application/json' });
+    return res.end('{"ok":true}');
+  }
   if (url.pathname === '/api/sessions') {
     if (url.searchParams.get('key') !== KEY) { res.writeHead(401); return res.end('{"error":"key"}'); }
     const out = {};
@@ -34,6 +42,7 @@ http.createServer(async (req, res) => {
   }
   let p = url.pathname.startsWith('/.data/') ? path.join(DATA, url.pathname.slice(7)) : path.join(ROOT, url.pathname);
   if (p.endsWith('/')) p += 'index.html';
+  if (url.pathname === '/admin') p = path.join(ROOT, 'results.html');
   if (!fs.existsSync(p) && fs.existsSync(p + '.html')) p += '.html';
   if (!p.startsWith(ROOT) && !p.startsWith(DATA)) { res.writeHead(403); return res.end(); }
   if (!fs.existsSync(p)) { res.writeHead(404); return res.end('not found'); }
