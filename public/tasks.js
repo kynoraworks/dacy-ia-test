@@ -34,13 +34,13 @@ window.TEST = {
     {
       id: 'shift', title: 'Give someone a shift',
       ask: 'Aisha Rahman can work Tuesday 15 December, 11:00 to 17:00. Give her that shift, and make sure she’s told about it.',
-      budget: 5, expected: 'Schedule & team › Rota › Aisha, Tue › Save › Publish › Publish',
+      budget: 5, expected: 'Schedule › Aisha, Tue › Save › Publish › Publish',
       done: (s, toasts) => toasts.some((t) => /Rota published/.test(t))
     },
     {
       id: 'payroll', title: 'Get hours to payroll',
       ask: 'It’s the end of the week. Get this week’s staff hours to payroll.',
-      budget: 4, expected: 'Schedule & team › Timesheets › Export for payroll › Approve and export',
+      budget: 4, expected: 'Schedule › Timesheets › Export for payroll › Approve and export',
       done: (s, toasts) => toasts.some((t) => /Sent to payroll|Payroll exported/.test(t))
     },
     {
@@ -52,7 +52,7 @@ window.TEST = {
     {
       id: 'rtw', title: 'Fill a missing document',
       ask: 'Aisha Rahman’s right to work document is missing. Upload it.',
-      budget: 5, expected: 'Schedule & team › Staff › Aisha Rahman › Upload › Upload',
+      budget: 4, expected: 'Team › Aisha Rahman › Upload › Upload',
       done: (s, toasts) => toasts.some((t) => /Right to work uploaded|Document uploaded|Uploaded/.test(t))
     },
     {
