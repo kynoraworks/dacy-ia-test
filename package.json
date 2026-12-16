@@ -1,0 +1,15 @@
+{
+  "name": "dacy-ia-test",
+  "private": true,
+  "type": "module",
+  "description": "Unmoderated test of the new Dacy navigation: tasks, think-aloud audio, clicks, replays and heatmaps.",
+  "scripts": {
+    "dev": "node dev-server.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

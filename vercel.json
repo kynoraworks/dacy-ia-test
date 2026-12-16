@@ -1,0 +1,7 @@
+{
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Permissions-Policy", "value": "microphone=(self), camera=()" }] }
+  ]
+}

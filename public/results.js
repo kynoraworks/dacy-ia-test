@@ -1,0 +1,374 @@
+// Results: list sessions, then for one session show task results, a replay with audio, and heatmaps.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const T = window.TEST;
+  const TASKS = [T.practice].concat(T.tasks);
+  const fmt = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const SECTION = (v) => ({ ordersheet: 'stock', buying: 'stock', dish: 'menu' }[v] || v);
+  let key = sessionStorage.getItem('rk') || '';
+  let def = null;
+
+  // ---------- data ----------
+  async function api(path) {
+    const r = await fetch(path, { cache: 'no-store' });
+    if (r.status === 401) throw new Error('key');
+    return r.json();
+  }
+  async function loadSession(files) {
+    const by = (re) => files.filter((f) => re.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
+    const meta = await fetchJson(by(/^meta\.json$/)[0]);
+    const done = await fetchJson(by(/^done\.json$/)[0]);
+    const parts = await Promise.all(by(/^events-\d+\.json$/).map(fetchJson));
+    const events = parts.filter(Array.isArray).flat().sort((a, b) => a.t - b.t);
+    const audio = by(/^audio-\d+\./);
+    return { meta: meta || {}, done, events, audio };
+  }
+  async function fetchJson(f) { if (!f) return null; try { return await (await fetch(f.url)).json(); } catch (e) { return null; } }
+
+  function analyse(ev) {
+    const tasks = [];
+    let cur = null;
+    for (const e of ev) {
+      if (e.type === 'task-start') { cur = { id: e.task, index: e.index, start: e.t, startState: e.state, startScreen: e.screen, actions: [], clicks: [], moves: [], typed: [], keys: [], hidden: 0, comments: [] }; tasks.push(cur); continue; }
+      if (!cur) continue;
+      if (e.type === 'action') cur.actions.push(e);
+      else if (e.type === 'click' && !e.ui && cur && !cur.end) cur.clicks.push(e);
+      else if (e.type === 'move' && !cur.end) cur.moves.push(e);
+      else if (e.type === 'type' && !cur.end) cur.typed.push(e);
+      else if (e.type === 'key' && !cur.end) cur.keys.push(e);
+      else if (e.type === 'comment' && !cur.end) cur.comments.push(e);
+      else if (e.type === 'task-end') { cur.end = e.t; cur.outcome = e.outcome; cur.screens = e.screens || []; }
+      else if (e.type === 'rating' && e.task === cur.id) { cur.ease = e.ease; cur.comment = e.comment; }
+    }
+    for (const t of tasks) {
+      const spec = TASKS.find((x) => x.id === t.id) || {};
+      t.title = spec.title || t.id; t.ask = spec.ask || ''; t.budget = spec.budget; t.expected = spec.expected || '';
+      t.time = (t.end || t.start) - t.start;
+      t.misclicks = t.clicks.filter((c) => !c.hit).length;
+      const views = [SECTION(String(t.startScreen || 'home').split('|')[0])].concat(t.actions.map((a) => SECTION(String(a.screen).split('|')[0])));
+      t.hops = 0; t.route = [views[0]];
+      for (let i = 1; i < views.length; i++) if (views[i] !== views[i - 1]) { if (views[i - 1] !== 'home' && views[i] !== 'home') t.hops++; t.route.push(views[i]); }
+      const stamps = [t.start].concat(t.actions.map((a) => a.t)).concat([t.end || t.start]);
+      t.longest = 0; for (let i = 1; i < stamps.length; i++) t.longest = Math.max(t.longest, stamps[i] - stamps[i - 1]);
+      t.hesitations = stamps.slice(1).filter((s, i) => s - stamps[i] > 8000).length;
+    }
+    return tasks;
+  }
+  function outcomePill(o) {
+    if (o === 'completed') return '<span class="rp ok">Completed</span>';
+    if (o === 'gave up') return '<span class="rp bad">Gave up</span>';
+    if (o === 'said done, not finished') return '<span class="rp meh">Said done, not finished</span>';
+    if (o === 'said-done') return '<span class="rp ok">Said done</span>';
+    return '<span class="rp meh">' + esc(o || 'Not finished') + '</span>';
+  }
+
+  // ---------- list ----------
+  async function showList() {
+    $('login').hidden = true; $('detail').hidden = true; $('list').hidden = false;
+    $('list').innerHTML = '<div class="panel">Loading sessions…</div>';
+    let data;
+    try { data = await api('/api/sessions?key=' + encodeURIComponent(key)); } catch (e) { sessionStorage.removeItem('rk'); $('list').hidden = true; $('login').hidden = false; $('login-msg').textContent = e.message === 'key' ? 'That key didn’t work.' : 'Couldn’t load sessions.'; return; }
+    const ids = Object.keys(data.sessions || {}).sort().reverse();
+    if (!ids.length) { $('list').innerHTML = '<div class="panel"><h1>No sessions yet</h1><p>Once someone takes the test, their session shows here.</p></div>'; return; }
+    const rows = await Promise.all(ids.map(async (id) => {
+      const files = data.sessions[id];
+      const meta = await fetchJson(files.find((f) => f.name === 'meta.json'));
+      const done = files.some((f) => f.name === 'done.json');
+      const audio = files.filter((f) => /^audio-/.test(f.name));
+      const mb = files.reduce((a, f) => a + (f.size || 0), 0) / 1e6;
+      return `<tr><td><button class="b" data-id="${esc(id)}">Open</button></td><td>${esc(meta && meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</td><td>${done ? '<span class="rp ok">Finished</span>' : '<span class="rp meh">Not finished</span>'}</td><td>${meta && meta.mic ? 'Yes · ' + audio.length + ' parts' : 'No'}</td><td>${esc(meta ? meta.vw + '×' + meta.vh : '')}</td><td class="num">${mb.toFixed(1)} MB</td></tr>`;
+    }));
+    $('list').innerHTML = `<div class="panel"><h1>Sessions</h1><table><thead><tr><th></th><th>Started</th><th>Status</th><th>Voice</th><th>Screen</th><th class="num">Size</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    $('list').querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.id; }));
+  }
+
+  // ---------- detail ----------
+  let session = null, tasks = [], player = null;
+  async function showDetail(id) {
+    $('login').hidden = true; $('list').hidden = true; $('detail').hidden = false;
+    $('detail').innerHTML = '<div class="panel">Loading session…</div>';
+    let data;
+    try { data = await api('/api/sessions?key=' + encodeURIComponent(key)); } catch (e) { location.hash = ''; return; }
+    const files = (data.sessions || {})[id];
+    if (!files) { $('detail').innerHTML = '<div class="panel">Session not found. <a href="#">Back</a></div>'; return; }
+    if (!def) {
+      const src = (await (await fetch('/prototype/Main.dc.html')).text()).replace('height: 100vh; min-height: 600px;', 'height: 100%; min-height: 0;');
+      def = DCRuntime.loadSource(src);
+      const st = document.createElement('style'); st.textContent = def.css.replace(/body\{[^}]*\}/, ''); document.head.appendChild(st);
+    }
+    session = await loadSession(files);
+    tasks = analyse(session.events);
+    render(id, files);
+  }
+
+  function render(id, files) {
+    const ev = session.events, meta = session.meta;
+    const real = tasks.filter((t) => t.id !== 'practice');
+    const completed = real.filter((t) => t.outcome === 'completed' || t.outcome === 'said-done').length;
+    const answers = ev.filter((e) => e.type === 'answer');
+    const totalActions = real.reduce((a, t) => a + t.actions.length, 0), totalBudget = real.reduce((a, t) => a + (t.budget || 0), 0);
+    const totalMiss = real.reduce((a, t) => a + t.misclicks, 0), totalHops = real.reduce((a, t) => a + t.hops, 0);
+    const eases = real.filter((t) => t.ease).map((t) => t.ease);
+    const dur = ev.length ? ev[ev.length - 1].t - ev[0].t : 0;
+    const rows = real.map((t) => `<tr>
+      <td><strong>${esc(t.title)}</strong><div class="small">${esc(t.ask)}</div></td>
+      <td>${outcomePill(t.outcome)}</td>
+      <td class="num">${fmt(t.time)}</td>
+      <td class="num ${t.budget != null && t.actions.length > t.budget ? 'over' : ''}">${t.actions.length}${t.budget != null ? ' / ' + t.budget : ''}</td>
+      <td class="num">${t.misclicks}</td>
+      <td class="num">${t.hops}</td>
+      <td class="num">${t.hesitations}</td>
+      <td class="num">${t.ease ? t.ease + ' / 7' : '–'}</td>
+      <td>${esc(t.comment || '')}</td>
+      <td><button class="b" data-seek="${t.start}">Watch</button></td></tr>`).join('');
+    const paths = real.map((t) => `<details><summary>${esc(t.title)} · ${outcomePill(t.outcome)} · ${t.actions.length} clicks, ${t.hops} section ${t.hops === 1 ? 'switch' : 'switches'}</summary>
+      <p class="small">Expected: ${esc(t.expected)}</p>
+      <p class="small">Route through sections: ${esc(t.route.join(' → '))}</p>
+      <ol class="path">${t.actions.map((a) => `<li><button class="b" data-seek="${a.t}" style="min-height:0;padding:1px 6px;font-size:11px">${fmt(a.t - t.start)}</button> ${esc(a.label || '(unlabelled)')} <span class="small">→ ${esc(prettyScreen(a.screen))}</span>${a.toast ? ' <span class="small">· “' + esc(a.toast) + '”</span>' : ''}</li>`).join('')}
+      ${t.clicks.filter((c) => !c.hit).map((c) => `<li class="miss">${fmt(c.t - t.start)} clicked on nothing: ${esc(c.label || 'empty space')}</li>`).join('')}</ol>
+      ${t.typed.length ? '<p class="small">Typed: ' + t.typed.map((x) => '“' + esc(x.value) + '”').filter((v, i, a) => a.indexOf(v) === i).slice(-6).join(', ') + '</p>' : ''}
+      </details>`).join('');
+    $('detail').innerHTML = `
+      <div><button class="b back" id="back">← All sessions</button></div>
+      <div class="panel">
+        <h1>Session ${esc(meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</h1>
+        <p class="small">${esc(meta.ua || '')} · screen ${esc(meta.vw)}×${esc(meta.vh)} · ${meta.mic ? 'voice recorded' : 'no voice'}${session.done ? '' : ' · <strong>not finished</strong>'}</p>
+        <div class="tiles">
+          <div class="tile"><div class="k">Tasks completed</div><div class="v">${completed} of ${real.length}</div></div>
+          <div class="tile"><div class="k">Clicks vs fewest possible</div><div class="v">${totalActions} / ${totalBudget}</div></div>
+          <div class="tile"><div class="k">Section switches</div><div class="v">${totalHops}</div></div>
+          <div class="tile"><div class="k">Clicks on nothing</div><div class="v">${totalMiss}</div></div>
+          <div class="tile"><div class="k">Average ease</div><div class="v">${eases.length ? (eases.reduce((a, b) => a + b, 0) / eases.length).toFixed(1) + ' / 7' : '–'}</div></div>
+          <div class="tile"><div class="k">Comments pinned</div><div class="v">${ev.filter((e) => e.type === 'comment').length}</div></div>
+          <div class="tile"><div class="k">Length</div><div class="v">${fmt(dur)}</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Tasks</h2>
+        <p class="small">Clicks count presses on the prototype, against the fewest clicks the task takes. Section switches count moves from one section to another (going to or from Home is free). Pauses are gaps of more than 8 seconds between clicks.</p>
+        <div style="overflow-x:auto"><table><thead><tr><th>Task</th><th>Result</th><th class="num">Time</th><th class="num">Clicks</th><th class="num">On nothing</th><th class="num">Switches</th><th class="num">Pauses</th><th class="num">Ease</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>
+      <div class="panel">
+        <h2>Replay</h2>
+        <div class="grid2">
+          <div><div class="stage-wrap" id="stage-wrap"></div></div>
+          <div><h3>What happened</h3><div class="log" id="log"></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Heatmaps</h2>
+        <div class="legend"><span><i style="background:#2e7d32"></i>Click on a button or field</span><span><i style="background:#c62828"></i>Click on nothing</span><span><i style="background:rgba(31,95,209,.5)"></i>Where the mouse spent time</span><span><i style="background:#7B3FE4"></i>Pinned comment</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <label for="hm-task" style="margin:0;align-self:center">Task</label><select id="hm-task">${real.map((t, i) => `<option value="${i}">${esc(t.title)}</option>`).join('')}</select>
+          <label for="hm-screen" style="margin:0;align-self:center">Screen</label><select id="hm-screen"></select>
+        </div>
+        <div id="heat"></div>
+      </div>
+      <div class="panel"><h2>Comments</h2>${(() => { const cs = ev.filter((e) => e.type === 'comment'); return cs.length ? '<table><thead><tr><th>#</th><th>Task</th><th>Where</th><th>Comment</th><th></th></tr></thead><tbody>' + cs.map((c) => `<tr><td>${c.n}</td><td>${esc((TASKS.find((x) => x.id === c.task) || {}).title || c.task)}</td><td class="small">${esc(prettyScreen(c.screen))}</td><td>${esc(c.text)}</td><td><button class="b" data-seek="${c.t}">Watch</button></td></tr>`).join('') + '</tbody></table>' : '<p class="small">No pinned comments. Check the voice recording for spoken ones.</p>'; })()}</div>
+      <div class="panel"><h2>Paths, task by task</h2>${paths}</div>
+      <div class="panel"><h2>Answers at the end</h2>${answers.length ? answers.map((a) => `<h3>${esc(a.question)}</h3><p>${esc(a.text) || '<span class="small">No typed answer (check the recording).</span>'}</p>`).join('') : '<p class="small">Not answered.</p>'}
+        <p><button class="b" id="dl">Download all raw data (JSON)</button></p></div>`;
+    $('back').addEventListener('click', () => { if (player) player.stop(); location.hash = ''; });
+    $('dl').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ meta, events: ev }, null, 1)], { type: 'application/json' }));
+      a.download = 'dacy-test-' + id + '.json'; a.click();
+    });
+    player = makePlayer($('stage-wrap'), $('log'), ev, meta, session.audio);
+    $('detail').querySelectorAll('[data-seek]').forEach((b) => b.addEventListener('click', () => { player.seek(Number(b.dataset.seek)); $('stage-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    const hmTask = $('hm-task'), hmScreen = $('hm-screen');
+    const fillScreens = () => {
+      const t = real[Number(hmTask.value)];
+      const keys = screensOf(t);
+      hmScreen.innerHTML = keys.map((k, i) => `<option value="${i}">${esc(prettyScreen(k.key))} · ${k.clicks} clicks</option>`).join('');
+      drawHeat(t, keys[0]);
+      hmScreen.onchange = () => drawHeat(t, keys[Number(hmScreen.value)]);
+    };
+    hmTask.addEventListener('change', fillScreens);
+    if (real.length) fillScreens();
+  }
+  function prettyScreen(k) {
+    const [view, tab, overlay, drawer, modal, flow] = String(k || '').split('|');
+    const name = { home: 'Home', stock: 'Stock', ordersheet: 'Order sheet', menu: 'Menu', recipes: 'Recipes', dish: 'Dish', bookings: 'Bookings', orders: 'Orders', team: 'Team', rota: 'Rota', checks: 'Checklists', compliance: 'Compliance', finance: 'Finance', reports: 'Analytics', settings: 'Settings', mywork: 'My work' }[view] || view;
+    return [name + (tab ? ' › ' + tab : ''), overlay ? overlay + ' menu' : '', drawer ? 'drawer: ' + drawer.split(':').slice(1).join(':') : '', modal ? modal.replace('modal:', 'dialog: ') : '', flow ? flow.replace('flow:', 'flow: ') : ''].filter(Boolean).join(' · ');
+  }
+
+  // ---------- heatmaps ----------
+  function statesOf(t) {
+    const out = [{ t: t.start, key: t.startScreen, state: t.startState }];
+    for (const a of t.actions) out.push({ t: a.t, key: a.screen, state: a.state });
+    return out;
+  }
+  function screensOf(t) {
+    const st = statesOf(t), map = new Map();
+    for (const s of st) if (!map.has(s.key)) map.set(s.key, { key: s.key, state: s.state, clicks: 0 });
+    for (const c of t.clicks) { const k = c.screen; if (map.has(k)) map.get(k).clicks++; }
+    return Array.from(map.values());
+  }
+  function stageFor(container, vw, vh, maxW) {
+    const scale = Math.min(1, maxW / vw);
+    container.innerHTML = '';
+    const stage = document.createElement('div'); stage.className = 'stage'; stage.style.width = vw * scale + 'px'; stage.style.height = vh * scale + 'px';
+    const inner = document.createElement('div'); inner.className = 'stage-inner'; inner.style.width = vw + 'px'; inner.style.height = vh + 'px'; inner.style.transform = 'scale(' + scale + ')';
+    inner.setAttribute('aria-hidden', 'true');
+    stage.appendChild(inner); container.appendChild(stage);
+    return { stage, inner, scale };
+  }
+  function drawHeat(t, scr) {
+    const box = $('heat');
+    if (!scr) { box.innerHTML = '<p class="small">No screens recorded.</p>'; return; }
+    const vw = session.meta.vw || 1440, vh = session.meta.vh || 900;
+    box.innerHTML = '<div class="heat"></div><p class="small" id="heat-note"></p>';
+    const holder = box.firstChild;
+    const { stage, inner, scale } = stageFor(holder, vw, vh, Math.min(holder.clientWidth || 1000, 1200));
+    DCRuntime.snapshot(inner, def, { persona: T.persona }, scr.state || {});
+    const cv = document.createElement('canvas'); cv.width = vw * scale; cv.height = vh * scale;
+    cv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none';
+    stage.appendChild(cv);
+    const g = cv.getContext('2d');
+    // mouse time on this screen
+    const st = statesOf(t);
+    const moves = t.moves.filter((m) => { let k = st[0].key; for (const s of st) if (s.t <= m.t) k = s.key; return k === scr.key; });
+    for (const m of moves) {
+      const gr = g.createRadialGradient(m.x * scale, m.y * scale, 0, m.x * scale, m.y * scale, 28 * scale + 6);
+      gr.addColorStop(0, 'rgba(31,95,209,.10)'); gr.addColorStop(1, 'rgba(31,95,209,0)');
+      g.fillStyle = gr; g.fillRect(m.x * scale - 40, m.y * scale - 40, 80, 80);
+    }
+    const clicks = t.clicks.filter((c) => c.screen === scr.key);
+    clicks.forEach((c, i) => {
+      const x = c.x * (vw / (c.vw || vw)) * scale, y = c.y * (vh / (c.vh || vh)) * scale;
+      g.beginPath(); g.arc(x, y, 11, 0, Math.PI * 2);
+      g.fillStyle = c.hit ? 'rgba(46,125,50,.85)' : 'rgba(198,40,40,.9)'; g.fill();
+      g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+      g.fillStyle = '#fff'; g.font = 'bold 11px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), x, y + 0.5);
+    });
+    t.comments.filter((c) => c.screen === scr.key).forEach((c) => {
+      const x = c.x * scale, y = c.y * scale;
+      g.beginPath(); g.moveTo(x, y); g.arc(x + 12, y - 12, 12, Math.PI * 0.5, Math.PI * 2.0 + Math.PI * 0.0); g.closePath();
+      g.fillStyle = '#7B3FE4'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+      g.fillStyle = '#fff'; g.font = 'bold 11px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('C' + c.n, x + 12, y - 12);
+    });
+    $('heat-note').textContent = clicks.length + ' clicks and ' + Math.round(moves.length / 10) + ' seconds of mouse movement on this screen. Numbers show the order of clicks. If they scrolled, dots on lower parts of a page can sit slightly off.';
+  }
+
+  // ---------- replay ----------
+  function makePlayer(wrap, logEl, ev, meta, audioFiles) {
+    const vw = meta.vw || 1440, vh = meta.vh || 900;
+    const width = Math.max(320, wrap.clientWidth - 20);
+    const holder = document.createElement('div'); wrap.appendChild(holder);
+    const { stage, inner, scale } = stageFor(holder, vw, vh, width);
+    const rt = DCRuntime.snapshot(inner, def, { persona: T.persona }, {});
+    const cursor = document.createElement('div'); cursor.className = 'cursor'; cursor.style.display = 'none'; stage.appendChild(cursor);
+    const between = document.createElement('div'); between.className = 'between'; stage.appendChild(between);
+    const states = ev.filter((e) => (e.type === 'task-start' || e.type === 'action') && e.state);
+    const moves = ev.filter((e) => e.type === 'move');
+    const clicks = ev.filter((e) => e.type === 'click' && !e.ui);
+    const scrolls = ev.filter((e) => e.type === 'scroll' && e.label === 'MAIN');
+    const starts = ev.filter((e) => e.type === 'task-start'), ends = ev.filter((e) => e.type === 'task-end');
+    const cmts = ev.filter((e) => e.type === 'comment');
+    const pinLayer = document.createElement('div'); pinLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:4'; stage.appendChild(pinLayer);
+    const first = starts.length ? starts[0].t : (ev[0] ? ev[0].t : 0);
+    const last = ev.length ? ev[ev.length - 1].t : 0;
+    // controls
+    const ctr = document.createElement('div'); ctr.className = 'controls';
+    ctr.innerHTML = `<button class="b" id="pp">Play</button><input type="range" id="sl" min="${first}" max="${last}" value="${first}" step="100" aria-label="Position in the session"><span id="tm" style="font-variant-numeric:tabular-nums">0:00</span>
+      <label for="spd" style="margin:0;color:#fff;font-weight:400">Speed</label><select id="spd"><option>1</option><option>1.5</option><option>2</option><option>4</option></select>`;
+    wrap.appendChild(ctr);
+    const marks = document.createElement('div'); marks.className = 'marks';
+    marks.innerHTML = starts.map((s) => `<span style="left:${((s.t - first) / Math.max(1, last - first)) * 100}%">${s.index < 0 ? 'P' : s.index + 1}</span>`).join('');
+    wrap.appendChild(marks);
+    const audio = document.createElement('audio'); audio.controls = false; audio.preload = 'auto'; wrap.appendChild(audio);
+    const note = document.createElement('p'); note.className = 'small'; note.style.color = '#ccc'; note.style.margin = '6px 0 0'; wrap.appendChild(note);
+    // audio: join the parts, and map audio time to session time (pauses stop both)
+    const aStart = (ev.find((e) => e.type === 'audio-start') || {}).t;
+    const pauses = []; let p0 = null;
+    for (const e of ev) { if (e.type === 'pause') p0 = e.t; if (e.type === 'resume' && p0 != null) { pauses.push([p0, e.t]); p0 = null; } }
+    const t2a = (t) => { let a = t - aStart; for (const [s, e] of pauses) if (t > s) a -= Math.min(t, e) - s; return a; };
+    const a2t = (a) => { let t = aStart + a; for (const [s, e] of pauses) if (t > s) t += e - s; return t; };
+    let hasAudio = false;
+    if (audioFiles.length && aStart != null) {
+      note.textContent = 'Loading the voice recording…';
+      Promise.all(audioFiles.map((f) => fetch(f.url).then((r) => r.blob()))).then((parts) => {
+        audio.src = URL.createObjectURL(new Blob(parts, { type: parts[0].type || 'audio/webm' }));
+        hasAudio = true; note.textContent = 'Voice recording loaded. It plays in time with the replay.';
+      }).catch(() => { note.textContent = 'The voice recording couldn’t be loaded.'; });
+    } else note.textContent = 'No voice recording in this session.';
+    // log
+    const items = ev.filter((e) => e.type === 'task-start' || e.type === 'action' || e.type === 'comment' || (e.type === 'click' && !e.ui && !e.hit) || e.type === 'task-end' || e.type === 'type' || e.type === 'pause' || e.type === 'resume');
+    const base = first;
+    logEl.innerHTML = items.map((e, i) => {
+      const txt = e.type === 'task-start' ? '<strong>' + esc(e.index < 0 ? 'Practice' : 'Task ' + (e.index + 1) + ': ' + ((TASKS.find((x) => x.id === e.task) || {}).title || e.task)) + '</strong>'
+        : e.type === 'task-end' ? '<em>' + esc(e.outcome) + '</em>'
+        : e.type === 'click' ? '<span style="color:#b71c1c">Clicked on nothing</span>'
+        : e.type === 'type' ? 'Typed “' + esc(e.value) + '”'
+        : e.type === 'comment' ? '<span style="color:#7B3FE4">💬 Comment ' + e.n + ': “' + esc(e.text) + '”</span>'
+        : e.type === 'pause' ? 'Paused recording' : e.type === 'resume' ? 'Resumed'
+        : esc(e.label || '(unlabelled)') + ' <span class="small">→ ' + esc(prettyScreen(e.screen)) + '</span>';
+      return `<div data-i="${i}" data-t="${e.t}"><time>${fmt(e.t - base)}</time><span>${txt}</span></div>`;
+    }).join('');
+    const logRows = Array.from(logEl.children);
+    logRows.forEach((r) => r.addEventListener('click', () => seek(Number(r.dataset.t))));
+    // drawing
+    let curT = first, curState = null, lastClick = -1, playing = false, raf = 0, clock = 0, clockAt = 0;
+    const sl = ctr.querySelector('#sl'), tm = ctr.querySelector('#tm'), pp = ctr.querySelector('#pp'), spd = ctr.querySelector('#spd');
+    function idx(arr, t) { let lo = 0, hi = arr.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m].t <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+    function draw(t) {
+      curT = t;
+      const si = idx(states, t);
+      const st = si >= 0 ? states[si] : null;
+      if (st && st !== curState) { curState = st; rt.inst.state = Object.assign({}, rt.inst.state, st.state); rt.render(); }
+      const sc = scrolls[idx(scrolls, t)];
+      const main = inner.querySelector('main');
+      if (main) main.scrollTop = sc && (!st || sc.t >= st.t) ? sc.y : 0;
+      const lastStart = starts[idx(starts, t)], lastEnd = ends[idx(ends, t)];
+      const inTask = lastStart && (!lastEnd || lastEnd.t < lastStart.t);
+      between.style.display = inTask ? 'none' : 'flex';
+      between.textContent = !lastStart ? 'Before the first task' : 'Between tasks: rating or answering questions';
+      const sk = st ? (st.type === 'task-start' ? st.screen : st.screen) : '';
+      pinLayer.innerHTML = inTask ? cmts.filter((c) => c.t <= t && c.screen === sk).map((c) => `<div class="rpin" style="left:${c.x * scale}px;top:${c.y * scale}px"><b>${c.n}</b><span>${esc(c.text)}</span></div>`).join('') : '';
+      const mi = idx(moves, t);
+      if (mi >= 0 && inTask) { cursor.style.display = 'block'; cursor.style.left = moves[mi].x * scale + 'px'; cursor.style.top = moves[mi].y * scale + 'px'; } else cursor.style.display = 'none';
+      const ci = idx(clicks, t);
+      if (ci !== lastClick) {
+        if (ci > lastClick && ci >= 0 && t - clicks[ci].t < 700) { const r = document.createElement('div'); r.className = 'ripple'; r.style.left = clicks[ci].x * scale + 'px'; r.style.top = clicks[ci].y * scale + 'px'; if (!clicks[ci].hit) r.style.borderColor = '#ff9800'; stage.appendChild(r); setTimeout(() => r.remove(), 800); }
+        lastClick = ci;
+      }
+      sl.value = t; tm.textContent = fmt(t - first) + ' / ' + fmt(last - first);
+      const li = idx(items, t);
+      logRows.forEach((r, i) => r.classList.toggle('cur', i === li));
+      if (li >= 0 && playing) { const r = logRows[li]; if (r && (r.offsetTop < logEl.scrollTop || r.offsetTop > logEl.scrollTop + logEl.clientHeight - 30)) logEl.scrollTop = r.offsetTop - 60; }
+    }
+    function tick() {
+      let t;
+      if (hasAudio && !audio.paused) t = a2t(audio.currentTime * 1000);
+      else t = clock + (performance.now() - clockAt) * Number(spd.value);
+      if (t >= last) { t = last; pause(); }
+      draw(t);
+      if (playing) raf = requestAnimationFrame(tick);
+    }
+    function play() {
+      playing = true; pp.textContent = 'Pause';
+      clock = curT; clockAt = performance.now();
+      if (hasAudio) { const a = t2a(curT); if (a >= 0) { audio.currentTime = a / 1000; audio.playbackRate = Number(spd.value); audio.play().catch(() => {}); } }
+      raf = requestAnimationFrame(tick);
+    }
+    function pause() { playing = false; pp.textContent = 'Play'; cancelAnimationFrame(raf); audio.pause(); }
+    function seek(t) { const was = playing; pause(); draw(t); if (was) play(); }
+    pp.addEventListener('click', () => (playing ? pause() : play()));
+    sl.addEventListener('input', () => seek(Number(sl.value)));
+    spd.addEventListener('change', () => { if (playing) { pause(); play(); } });
+    draw(first);
+    return { seek, stop: pause };
+  }
+
+  // ---------- routing ----------
+  function route() {
+    if (!key) { $('login').hidden = false; $('list').hidden = true; $('detail').hidden = true; $('key').focus(); return; }
+    const id = location.hash.slice(1);
+    if (id) showDetail(id); else showList();
+  }
+  $('login-form').addEventListener('submit', (e) => { e.preventDefault(); key = $('key').value.trim(); sessionStorage.setItem('rk', key); route(); });
+  window.addEventListener('hashchange', route);
+  route();
+})();

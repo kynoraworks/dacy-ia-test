@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dacy IA prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#e9e9e9}
+a{color:#1a1a1a}a:hover{color:#000}
+.bx{background:#fff;border:1px solid #cdcdcd;border-radius:8px}
+.btn{font:inherit;font-size:13px;padding:7px 12px;border:1px solid #9a9a9a;border-radius:6px;background:#fff;color:#1a1a1a;cursor:pointer;min-height:32px}
+.btn:hover{background:#f0f0f0}
+.pri{background:#2b2b2b;color:#fff;border-color:#2b2b2b}.pri:hover{background:#000}
+.lnk{font:inherit;font-size:13px;background:none;border:0;padding:0;color:#1a1a1a;text-decoration:underline;cursor:pointer}
+.nav{font:inherit;font-size:14px;display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:8px 12px;border:0;border-radius:6px;background:none;color:#1a1a1a;cursor:pointer}
+.nav:hover{background:#efefef}.navon{background:#e2e2e2;font-weight:600}
+.tab{font:inherit;font-size:13px;padding:8px 2px;border:0;border-bottom:2px solid transparent;background:none;color:#555;cursor:pointer}
+.tabon{border-bottom-color:#1a1a1a;color:#1a1a1a;font-weight:600}
+.ph{background:repeating-linear-gradient(45deg,#f3f3f3,#f3f3f3 8px,#e8e8e8 8px,#e8e8e8 16px);border:1px dashed #b5b5b5;border-radius:6px;color:#555;font-size:12px;display:flex;align-items:center;justify-content:center}
+.why{border:1px dashed #6f6f6f;background:#f7f7f7;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{text-align:left;font-weight:600;color:#555;padding:8px 10px;border-bottom:1px solid #d6d6d6}.tbl td{padding:9px 10px;border-bottom:1px solid #ececec}
+.row:hover td{background:#f6f6f6;cursor:pointer}
+.inp{font:inherit;font-size:13px;padding:7px 9px;border:1px solid #9a9a9a;border-radius:6px;background:#fff;color:#1a1a1a;width:100%;box-sizing:border-box}
+.pill{font-size:11px;padding:2px 8px;border:1px solid #9a9a9a;border-radius:999px;color:#333;white-space:nowrap}
+.lbl{font-size:12px;color:#555;margin-bottom:4px;display:block}
+</style>
+</helmet>
+<div style="height: 100vh; min-height: 600px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1a1a1a; font-size: 14px; display: flex; flex-direction: column; overflow: hidden">
+
+<sc-if value="{{inApp}}" hint-placeholder-val="{{true}}">
+<div style="flex: 1; min-height: 0; display: flex">
+
+<nav aria-label="Main" style="width: 232px; flex-shrink: 0; background: #fafafa; border-right: 1px solid #d0d0d0; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="height: 56px; flex-shrink: 0; display: flex; align-items: center; padding: 0 22px; font-weight: 700; font-size: 19px; letter-spacing: -0.01em; box-sizing: border-box">dacy</div>
+<div style="padding: 0 10px 8px">
+<button class="btn" onClick="{{openSites}}" aria-haspopup="menu" aria-label="Location: {{siteName}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; min-height: 40px"><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 11px; color: #555">Location</span><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{siteLabel}}</span></span><span aria-hidden="true">▾</span></button>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="10">
+<sc-if value="{{n.isHead}}" hint-placeholder-val="{{false}}"><button class="nav" onClick="{{n.toggle}}" aria-expanded="{{n.expanded}}" style="margin-top: 2px"><span style="display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{n.icon}}"></path></svg><span style="font-weight: 600">{{n.label}}</span></span><sc-if value="{{n.open}}" hint-placeholder-val="{{true}}"><span aria-hidden="true">▾</span></sc-if><sc-if value="{{n.closed}}" hint-placeholder-val="{{false}}"><span aria-hidden="true">▸</span></sc-if></button></sc-if>
+<sc-if value="{{n.isPage}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><button class="nav navon" onClick="{{n.go}}" aria-current="page" style="padding-left: {{n.indent}}"><span style="display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{n.icon}}"></path></svg>{{n.label}}</span><sc-if value="{{n.hasBadge}}" hint-placeholder-val="{{false}}"><span class="pill">{{n.badge}}</span></sc-if></button></sc-if>
+<sc-if value="{{n.off}}" hint-placeholder-val="{{true}}"><button class="nav" onClick="{{n.go}}" style="padding-left: {{n.indent}}"><span style="display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{n.icon}}"></path></svg>{{n.label}}</span><sc-if value="{{n.hasBadge}}" hint-placeholder-val="{{false}}"><span class="pill">{{n.badge}}</span></sc-if></button></sc-if>
+</sc-if>
+</sc-for>
+</div>
+<div style="border-top: 1px solid #e0e0e0; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px">
+<sc-if value="{{hasSettings}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{settingsOn}}" hint-placeholder-val="{{false}}"><button class="nav navon" onClick="{{goSettings}}" aria-current="page"><span style="display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg>Settings</span></button></sc-if>
+<sc-if value="{{settingsOff}}" hint-placeholder-val="{{true}}"><button class="nav" onClick="{{goSettings}}"><span style="display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg>Settings</span></button></sc-if>
+</sc-if>
+<button class="nav" onClick="{{openHelp}}" aria-haspopup="menu"><span style="display: flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"></path></svg>Help</span></button>
+<div style="display: flex; align-items: center; gap: 4px; margin-top: 4px">
+<button class="nav" onClick="{{openAccount}}" aria-haspopup="menu" aria-label="Account: {{me.name}}" style="flex: 1; min-width: 0; justify-content: flex-start; gap: 10px; padding: 8px">
+<span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 50%; background: #d9d9d9; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">{{me.initials}}</span>
+<span style="display: flex; flex-direction: column; min-width: 0; text-align: left"><span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{me.name}}</span><span style="font-size: 12px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{me.roleShort}}</span></span>
+</button>
+<button onClick="{{openNotifs}}" aria-haspopup="menu" aria-label="Notifications, {{notifCount}} new" style="position: relative; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #1a1a1a">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+<sc-if value="{{hasNotifs}}" hint-placeholder-val="{{true}}"><span aria-hidden="true" style="position: absolute; top: 6px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #1a1a1a; color: #fff; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{notifCount}}</span></sc-if>
+</button>
+</div>
+</div>
+</nav>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<header style="flex: 0 0 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 28px; background: #fff; border-bottom: 1px solid #d0d0d0; box-sizing: border-box">
+<div style="position: relative; flex: 0 1 480px; min-width: 200px; z-index: 31">
+<sc-if value="{{noSearch}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{openSearch}}" style="width: 100%; text-align: left; color: #555; display: flex; justify-content: space-between; align-items: center; min-height: 36px; background: #f7f7f7">Search or ask Dacy <span style="font-size: 12px; color: #555">⌘K</span></button></sc-if>
+<sc-if value="{{hasSearch}}" hint-placeholder-val="{{false}}">
+<input class="inp" defaultValue="buns" aria-label="Search or ask Dacy" aria-expanded="true" aria-controls="search-results" autoFocus style="width: 100%; box-sizing: border-box; min-height: 36px; border-color: #2b2b2b">
+<div id="search-results" class="bx" role="listbox" aria-label="Results" style="position: absolute; left: 0; right: 0; top: calc(100% + 4px); padding: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto">
+<div style="font-size: 12px; color: #555; padding: 2px 4px 6px">Results from your areas only · Esc to close</div>
+<sc-for list="{{results}}" as="r" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 6px"><button class="nav" role="option" onClick="{{r.fn}}" style="flex: 1 1 auto"><span>{{r.label}}</span><span style="font-size: 12px; color: #555">{{r.kind}}</span></button><sc-if value="{{r.hasAct}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{r.act}}">{{r.actLabel}}</button></sc-if></div></sc-for>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; gap: 8px; align-items: center; margin-left: auto">
+<button class="btn" onClick="{{toggleAsk}}" aria-pressed="{{askOn}}" style="min-height: 36px">Ask Dacy</button>
+<button class="btn pri" onClick="{{openNew}}" aria-haspopup="menu" style="min-height: 36px">+ New</button>
+</div>
+</header>
+<div style="flex: 1; min-height: 0; display: flex">
+
+<main style="flex: 1; min-width: 0; overflow-y: auto; padding: 20px 28px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<sc-if value="{{hasCrumb}}" hint-placeholder-val="{{false}}"><div style="font-size: 12px; color: #555">{{crumb}}</div></sc-if>
+<h1 style="margin: 0; font-size: 24px">{{page.title}}</h1>
+<sc-if value="{{page.hasSub}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #555">{{page.sub}}</div></sc-if>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{page.actions}}" as="a" hint-placeholder-count="2">
+<sc-if value="{{a.pri}}" hint-placeholder-val="{{false}}"><button class="btn pri" onClick="{{a.fn}}">{{a.label}}</button></sc-if>
+<sc-if value="{{a.sec}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{a.fn}}">{{a.label}}</button></sc-if>
+<sc-if value="{{a.kebab}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{a.fn}}" aria-label="More actions" aria-haspopup="menu" title="More actions" style="min-width: 36px; padding-left: 8px; padding-right: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display: block"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button></sc-if>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{page.hasTabs}}" hint-placeholder-val="{{true}}">
+<div role="tablist" style="display: flex; gap: 20px; border-bottom: 1px solid #d0d0d0; flex-wrap: wrap">
+<sc-for list="{{page.tabs}}" as="t" hint-placeholder-count="4">
+<sc-if value="{{t.on}}" hint-placeholder-val="{{false}}"><button class="tab tabon" role="tab" aria-selected="true" onClick="{{t.go}}">{{t.label}}</button></sc-if>
+<sc-if value="{{t.off}}" hint-placeholder-val="{{true}}"><button class="tab" role="tab" aria-selected="false" onClick="{{t.go}}">{{t.label}}</button></sc-if>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isWeek}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 13px">
+<div style="display: flex; gap: 4px; align-items: center"><button class="btn" aria-label="Previous week">‹</button><strong style="padding: 0 8px">Week of Mon 14 Dec</strong><button class="btn" aria-label="Next week">›</button></div>
+<sc-if value="{{hasWeekModes}}" hint-placeholder-val="{{true}}"><div role="group" aria-label="Show" style="display: inline-flex; border: 1px solid #9a9a9a; border-radius: 6px; overflow: hidden"><sc-for list="{{weekModes}}" as="m" hint-placeholder-count="2"><sc-if value="{{m.on}}" hint-placeholder-val="{{false}}"><button aria-pressed="true" onClick="{{m.pick}}" style="font: inherit; font-size: 13px; padding: 6px 14px; border: 0; background: #2b2b2b; color: #fff; cursor: pointer; min-height: 32px">{{m.label}}</button></sc-if><sc-if value="{{m.off}}" hint-placeholder-val="{{true}}"><button aria-pressed="false" onClick="{{m.pick}}" style="font: inherit; font-size: 13px; padding: 6px 14px; border: 0; background: #fff; color: #1a1a1a; cursor: pointer; min-height: 32px">{{m.label}}</button></sc-if></sc-for></div></sc-if>
+<span class="pill">{{weekPill}}</span><sc-if value="{{hasWeekSlice}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #555">from Finance · grey days are when people can’t work</span></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{hasHomeTiles}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; gap: 12px; align-items: stretch; overflow-x: auto; flex-shrink: 0">
+<sc-for list="{{homeTiles}}" as="ti" hint-placeholder-count="4"><div class="bx" style="flex: 1 1 0; min-width: 120px; padding: 12px 14px"><div style="font-size: 12px; color: #555">{{ti.k}}</div><div style="font-size: 22px; font-weight: 600; margin-top: 4px">{{ti.v}}</div><div style="font-size: 12px; color: #555; margin-top: 2px">{{ti.note}}</div></div></sc-for>
+</div>
+<sc-if value="{{noTill}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span style="color: #555">No till connected, so sales, covers and labour can't show yet.</span><sc-if value="{{canConnect}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{connectTill}}">Connect your till</button></sc-if></div></sc-if>
+</sc-if>
+<div style="columns: 3 300px; column-gap: 16px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+<section class="bx" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; break-inside: avoid; margin-bottom: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<h2 style="margin: 0; font-size: 15px">{{c.title}}</h2>
+<sc-if value="{{c.hasTag}}" hint-placeholder-val="{{false}}"><span class="pill">{{c.tag}}</span></sc-if>
+</div>
+<sc-if value="{{c.isEmpty}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #555">{{c.empty}}</div></sc-if>
+<sc-for list="{{c.lines}}" as="l" hint-placeholder-count="3">
+<div style="display: flex; gap: 10px; align-items: center; font-size: 13px; border-top: 1px solid #efefef; padding-top: 8px">
+<sc-if value="{{l.check}}" hint-placeholder-val="{{false}}"><input type="checkbox" checked="{{l.selected}}" onChange="{{l.toggle}}" aria-label="Select {{l.text}}" style="width: 18px; height: 18px"></sc-if>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span>{{l.text}}</span><sc-if value="{{l.hasSub}}" hint-placeholder-val="{{false}}"><span style="color: #555; font-size: 12px">{{l.sub}}</span></sc-if></div>
+<sc-if value="{{l.done}}" hint-placeholder-val="{{false}}"><span class="pill">{{l.doneLabel}}</span></sc-if>
+<sc-if value="{{l.hasAct}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{l.act}}">{{l.actLabel}}</button></sc-if>
+<sc-if value="{{l.hasAct2}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{l.act2}}">{{l.act2Label}}</button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{c.hasFoot}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px"><sc-for list="{{c.foot}}" as="f" hint-placeholder-count="1"><button class="btn" onClick="{{f.fn}}">{{f.label}}</button></sc-for></div></sc-if>
+</section>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isContent}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{ct.hasTop}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; gap: 12px; align-items: stretch; overflow-x: auto; flex-shrink: 0">
+<sc-if value="{{ct.hasTiles}}" hint-placeholder-val="{{false}}"><sc-for list="{{ct.tiles}}" as="ti" hint-placeholder-count="4"><div class="bx" style="flex: 1 1 0; min-width: 120px; padding: 12px 14px"><div style="font-size: 12px; color: #555">{{ti.k}}</div><div style="font-size: 22px; font-weight: 600; margin-top: 4px">{{ti.v}}</div><sc-if value="{{ti.hasNote}}" hint-placeholder-val="{{false}}"><div style="font-size: 12px; color: #555; margin-top: 2px">{{ti.note}}</div></sc-if></div></sc-for></sc-if>
+<sc-if value="{{ct.hasSlices}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{ct.slices}}" as="sl" hint-placeholder-count="1">
+<div style="flex: 1.7 1 0; min-width: 240px; border: 1.5px dashed #8a8a8a; border-radius: 8px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><strong style="font-size: 13px">{{sl.title}}</strong><button class="lnk" onClick="{{sl.go}}" style="font-size: 12px">{{sl.goLabel}}</button></div>
+<sc-for list="{{sl.lines}}" as="ln" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>{{ln.text}}</span><span style="color: #444; white-space: nowrap">{{ln.meta}}</span></div></sc-for>
+</div>
+</sc-for>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ct.hasCharts}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; gap: 16px; flex-wrap: wrap">
+<sc-for list="{{ct.charts}}" as="ch" hint-placeholder-count="2"><figure class="bx" style="flex: 1 1 400px; min-width: 0; margin: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<figcaption style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap"><strong style="font-size: 13px">{{ch.title}}</strong><span style="font-size: 12px; color: #555">{{ch.sum}}</span></figcaption>
+<sc-if value="{{ch.isCol}}" hint-placeholder-val="{{true}}"><div role="img" aria-label="{{ch.alt}}" style="display: flex; flex-direction: column; gap: 4px">
+<div style="position: relative; display: flex; align-items: flex-end; gap: 8px; height: 180px; border-bottom: 1px solid #bdbdbd">
+<sc-if value="{{ch.hasTarget}}" hint-placeholder-val="{{false}}"><div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: {{ch.targetAt}}; border-top: 1.5px dashed #8a8a8a"><span style="position: absolute; right: 0; top: -16px; font-size: 11px; color: #555; background: #fff; padding: 0 3px">{{ch.targetLabel}}</span></div></sc-if>
+<sc-for list="{{ch.bars}}" as="b" hint-placeholder-count="6"><div style="flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; min-width: 0"><span style="font-size: 11px; color: #444; white-space: nowrap">{{b.v}}</span><div style="width: 100%; max-width: 56px; height: {{b.h}}; background: {{b.c}}; border-radius: 3px 3px 0 0"></div></div></sc-for>
+</div>
+<div style="display: flex; gap: 8px"><sc-for list="{{ch.bars}}" as="b" hint-placeholder-count="6"><span style="flex: 1 1 0; min-width: 0; text-align: center; font-size: 11px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{b.l}}</span></sc-for></div>
+</div></sc-if>
+<sc-if value="{{ch.isRow}}" hint-placeholder-val="{{false}}"><div role="img" aria-label="{{ch.alt}}" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ch.bars}}" as="b" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; font-size: 12px"><span style="flex: 0 0 34%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{b.l}}</span><div style="flex: 1 1 auto; height: 14px; background: #f0f0f0; border-radius: 3px"><div style="height: 14px; width: {{b.h}}; background: {{b.c}}; border-radius: 3px"></div></div><span style="flex: 0 0 64px; text-align: right; color: #333">{{b.v}}</span></div></sc-for>
+</div></sc-if>
+</figure></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ct.hasBar}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<sc-if value="{{ct.hasSearch}}" hint-placeholder-val="{{false}}"><input class="inp" placeholder="{{ct.search}}" aria-label="{{ct.search}}" style="flex: 0 1 280px; min-height: 36px"></sc-if>
+<div role="group" aria-label="Filter" style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{ct.filters}}" as="f" hint-placeholder-count="4">
+<sc-if value="{{f.on}}" hint-placeholder-val="{{false}}"><button aria-pressed="true" onClick="{{f.pick}}" style="font: inherit; font-size: 13px; padding: 6px 12px; min-height: 32px; border-radius: 16px; border: 1px solid #2b2b2b; background: #2b2b2b; color: #fff; cursor: pointer">{{f.label}}</button></sc-if>
+<sc-if value="{{f.off}}" hint-placeholder-val="{{true}}"><button aria-pressed="false" onClick="{{f.pick}}" style="font: inherit; font-size: 13px; padding: 6px 12px; min-height: 32px; border-radius: 16px; border: 1px solid #b5b5b5; background: #fff; color: #1a1a1a; cursor: pointer">{{f.label}}</button></sc-if>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ct.isEmpty}}" hint-placeholder-val="{{false}}">
+<div class="bx" style="padding: 40px 24px; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center">
+<div style="font-size: 14px; max-width: 460px">{{ct.empty}}</div>
+<sc-if value="{{ct.hasEmptyAct}}" hint-placeholder-val="{{false}}"><button class="btn pri" onClick="{{ct.emptyAct}}">{{ct.emptyActLabel}}</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ct.isCards}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{ct.groups}}" as="g" hint-placeholder-count="2">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{true}}"><h2 style="margin: 0; font-size: 14px; color: #333">{{g.title}}</h2></sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px">
+<sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+<div class="bx" style="padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start"><sc-if value="{{it.hasOpen}}" hint-placeholder-val="{{false}}"><button class="lnk" onClick="{{it.open}}" style="font-weight: 600; font-size: 14px; text-align: left; text-decoration: none">{{it.title}}</button></sc-if><sc-if value="{{it.noOpen}}" hint-placeholder-val="{{true}}"><strong style="font-size: 14px">{{it.title}}</strong></sc-if><sc-if value="{{it.hasPill}}" hint-placeholder-val="{{false}}"><span class="pill">{{it.pill}}</span></sc-if></div>
+<sc-if value="{{it.hasSub}}" hint-placeholder-val="{{true}}"><div style="font-size: 13px; color: #444">{{it.sub}}</div></sc-if>
+<sc-if value="{{it.hasMeta}}" hint-placeholder-val="{{false}}"><div style="font-size: 12px; color: #555">{{it.meta}}</div></sc-if>
+<sc-if value="{{it.hasActs}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto"><sc-for list="{{it.acts}}" as="a" hint-placeholder-count="1"><sc-if value="{{a.pri}}" hint-placeholder-val="{{false}}"><button class="btn pri" onClick="{{a.fn}}" style="min-height: 40px">{{a.label}}</button></sc-if><sc-if value="{{a.sec}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{a.fn}}">{{a.label}}</button></sc-if></sc-for></div></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{ct.isList}}" hint-placeholder-val="{{false}}">
+<div class="bx" style="display: flex; flex-direction: column">
+<sc-for list="{{ct.groups}}" as="g" hint-placeholder-count="2">
+<sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{true}}"><div style="display: flex; gap: 8px; align-items: center; padding: 10px 14px; background: #f5f5f5; border-bottom: 1px solid #e3e3e3; font-size: 12px; font-weight: 600; color: #333">{{g.title}} <span class="pill">{{g.count}}</span></div></sc-if>
+<sc-if value="{{g.isEmpty}}" hint-placeholder-val="{{false}}"><div style="padding: 10px 14px; font-size: 13px; color: #555; border-bottom: 1px solid #efefef">{{g.empty}}</div></sc-if>
+<sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid #efefef; flex-wrap: wrap">
+<sc-if value="{{it.hasTime}}" hint-placeholder-val="{{false}}"><div style="width: 64px; font-weight: 600; font-size: 13px; flex-shrink: 0">{{it.time}}</div></sc-if>
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<sc-if value="{{it.hasOpen}}" hint-placeholder-val="{{false}}"><button class="lnk" onClick="{{it.open}}" style="font-weight: 600; font-size: 14px; text-align: left; text-decoration: none">{{it.title}}</button></sc-if><sc-if value="{{it.noOpen}}" hint-placeholder-val="{{true}}"><span style="font-weight: 600; font-size: 14px">{{it.title}}</span></sc-if>
+<sc-if value="{{it.hasSub}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: #444">{{it.sub}}</span></sc-if>
+</div>
+<sc-if value="{{it.hasMeta}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #333; white-space: nowrap">{{it.meta}}</span></sc-if>
+<sc-if value="{{it.hasPill}}" hint-placeholder-val="{{false}}"><span class="pill">{{it.pill}}</span></sc-if>
+<sc-if value="{{it.hasActs}}" hint-placeholder-val="{{false}}"><span style="display: flex; gap: 8px"><sc-for list="{{it.acts}}" as="a" hint-placeholder-count="1"><sc-if value="{{a.pri}}" hint-placeholder-val="{{false}}"><button class="btn pri" onClick="{{a.fn}}">{{a.label}}</button></sc-if><sc-if value="{{a.sec}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{a.fn}}">{{a.label}}</button></sc-if></sc-for></span></sc-if>
+</div>
+</sc-for>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ct.isForm}}" hint-placeholder-val="{{false}}">
+<div class="bx" style="padding: 18px; display: flex; flex-direction: column; gap: 16px; max-width: 720px">
+<sc-for list="{{ct.groups}}" as="g" hint-placeholder-count="2">
+<fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px"><legend style="font-weight: 600; font-size: 14px; margin-bottom: 8px">{{g.title}}</legend>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px"><sc-for list="{{g.items}}" as="f" hint-placeholder-count="2"><label><span class="lbl">{{f.title}}</span><input class="inp" defaultValue="{{f.sub}}"></label></sc-for></div>
+</fieldset>
+</sc-for>
+<div><button class="btn pri" onClick="{{ct.save}}">Save changes</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ct.isTable}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{ct.hasBulk}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><button class="btn" onClick="{{ct.selectAll}}">Select all</button><button class="btn pri" onClick="{{ct.bulkFn}}">{{ct.bulkLabel}}</button></div></sc-if>
+<div class="bx" style="overflow-x: auto">
+<table class="tbl">
+<thead><tr><sc-if value="{{ct.hasBulk}}" hint-placeholder-val="{{false}}"><th scope="col"><span style="position: absolute; left: -9999px">Select</span></th></sc-if><sc-for list="{{ct.cols}}" as="h" hint-placeholder-count="4"><th scope="col">{{h}}</th></sc-for><th scope="col"><span style="position: absolute; left: -9999px">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{ct.rows}}" as="r" hint-placeholder-count="5">
+<tr class="row" onClick="{{r.open}}">
+<sc-if value="{{r.hasCheck}}" hint-placeholder-val="{{false}}"><td style="width: 32px"><input type="checkbox" checked="{{r.selected}}" onChange="{{r.toggle}}" onClick="{{r.stop}}" aria-label="Select row" style="width: 18px; height: 18px"></td></sc-if>
+<sc-for list="{{r.cells}}" as="cell" hint-placeholder-count="4"><td>{{cell}}</td></sc-for>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.hasAct}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{r.act}}">{{r.actLabel}}</button></sc-if><sc-if value="{{r.hasAct2}}" hint-placeholder-val="{{false}}"> <button class="btn" onClick="{{r.act2}}">{{r.act2Label}}</button></sc-if></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{ct.isOrder}}" hint-placeholder-val="{{false}}">
+<div style="font-size: 13px; color: #333">{{osSummary}}</div>
+<sc-for list="{{os}}" as="g" hint-placeholder-count="2">
+<section class="bx" style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; background: #f5f5f5; border-bottom: 1px solid #e3e3e3"><div><h2 style="margin: 0; font-size: 15px">{{g.sup}}</h2><div style="font-size: 12px; color: #444">{{g.cut}} · {{g.arrives}}</div></div><div style="text-align: right"><div style="font-weight: 600">{{g.total}}</div><div style="font-size: 12px; color: #555">{{g.lines}}</div></div></div>
+<sc-if value="{{g.underMin}}" hint-placeholder-val="{{false}}"><div role="status" style="padding: 8px 14px; font-size: 13px; background: #fff6e0; border-bottom: 1px solid #efefef">{{g.minNote}}</div></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 760px">
+<thead><tr><th scope="col">Item</th><th scope="col">In stock</th><th scope="col">Par</th><th scope="col">Order</th><th scope="col">After delivery</th><th scope="col" style="text-align: right">Line</th></tr></thead>
+<tbody>
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+<tr>
+<td><div style="font-weight: 600">{{r.name}}</div><div style="font-size: 12px; color: #555">{{r.why}}</div><sc-if value="{{r.canMove}}" hint-placeholder-val="{{false}}"><button class="lnk" onClick="{{r.move}}" style="font-size: 12px">Also sold by Bidfood: move</button></sc-if></td>
+<td>{{r.stock}}</td><td>{{r.par}}</td>
+<td style="white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 6px"><button class="btn" onClick="{{r.minus}}" aria-label="One less {{r.packLabel}} of {{r.name}}" style="min-width: 32px">−</button><span style="min-width: 22px; text-align: center; font-weight: 600" aria-live="polite">{{r.q}}</span><button class="btn" onClick="{{r.plus}}" aria-label="One more {{r.packLabel}} of {{r.name}}" style="min-width: 32px">+</button></span><div style="font-size: 12px; color: #555">× {{r.packLabel}}</div></td>
+<td>{{r.after}}<div style="font-size: 12px; color: #555">{{r.lasts}}</div></td>
+<td style="text-align: right">{{r.line}}</td>
+</tr>
+</sc-for>
+</tbody></table></div>
+<sc-if value="{{g.hasMore}}" hint-placeholder-val="{{false}}"><div style="padding: 8px 14px"><button class="lnk" onClick="{{g.more}}" style="font-size: 13px">{{g.moreLabel}}</button></div></sc-if>
+</section>
+</sc-for>
+</sc-if>
+<sc-if value="{{ct.hasFootNote}}" hint-placeholder-val="{{false}}"><div style="font-size: 12px; color: #555">{{ct.footNote}}</div></sc-if>
+</sc-if>
+
+<sc-if value="{{isRota}}" hint-placeholder-val="{{false}}">
+<div class="bx" style="overflow-x: auto">
+<table class="tbl" style="min-width: 760px">
+<thead><tr><th scope="col">Team</th><sc-for list="{{days}}" as="d" hint-placeholder-count="7"><th scope="col">{{d}}</th></sc-for></tr></thead>
+<tbody>
+<sc-for list="{{rota}}" as="p" hint-placeholder-count="5">
+<tr><td style="font-weight: 600; white-space: nowrap">{{p.name}}<div style="font-weight: 400; font-size: 12px; color: #555">{{p.pos}}</div></td>
+<sc-for list="{{p.cells}}" as="c" hint-placeholder-count="7">
+<td style="padding: 4px">
+<sc-if value="{{c.has}}" hint-placeholder-val="{{false}}"><button onClick="{{c.open}}" style="display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 1px solid #9a9a9a; border-radius: 6px; padding: 6px; font-size: 12px; background: #f4f4f4">{{c.text}}<sc-if value="{{c.isNew}}" hint-placeholder-val="{{false}}"> <span class="pill">New</span></sc-if></button></sc-if>
+<sc-if value="{{c.leave}}" hint-placeholder-val="{{false}}"><div style="border: 1px dashed #6f6f6f; border-radius: 6px; padding: 6px; font-size: 12px; background: #fff; display: flex; flex-direction: column; gap: 4px"><span>Holiday <span class="pill">{{c.leaveState}}</span></span><sc-if value="{{c.leavePending}}" hint-placeholder-val="{{false}}"><span style="display: flex; gap: 4px"><button class="btn" onClick="{{c.approveLeave}}" style="font-size: 12px; padding: 3px 8px; min-height: 28px">Approve</button><button class="btn" onClick="{{c.declineLeave}}" style="font-size: 12px; padding: 3px 8px; min-height: 28px">Decline</button></span></sc-if></div></sc-if>
+<sc-if value="{{c.unav}}" hint-placeholder-val="{{false}}"><div style="border-radius: 6px; padding: 6px; font-size: 12px; background: #e2e2e2; color: #333; min-height: 24px">{{c.unavLabel}}</div></sc-if>
+<sc-if value="{{c.none}}" hint-placeholder-val="{{true}}"><button onClick="{{c.add}}" aria-label="Add a shift for {{p.name}} on {{c.day}}" style="width: 100%; min-height: 36px; border: 1px dashed #c4c4c4; border-radius: 6px; background: none; color: #777; cursor: pointer; font: inherit">+</button></sc-if>
+</td>
+</sc-for>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{quickAdd}}" hint-placeholder-val="{{false}}">
+<div class="bx" style="padding: 12px 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: end; max-width: 620px; box-shadow: 0 2px 10px rgba(0,0,0,.12)">
+<div style="flex: 1 1 200px"><span class="lbl">Quick add · {{quickLabel}}</span><input class="inp" defaultValue="11:00–17:00 · Server" aria-label="Shift time and role"></div>
+<button class="btn" onClick="{{cancelQuick}}">Cancel</button><button class="btn pri" onClick="{{saveShift}}">Save</button>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isDish}}" hint-placeholder-val="{{false}}">
+<div class="bx" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{dishTabDish}}" hint-placeholder-val="{{true}}">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px">
+<label><span class="lbl">Name</span><input class="inp" defaultValue="{{dish.name}}"></label>
+<label><span class="lbl">Category</span><input class="inp" defaultValue="{{dish.cat}}"></label>
+<label><span class="lbl">Price (inc VAT)</span><input class="inp" defaultValue="{{dish.price}}"></label>
+<label><span class="lbl">Till product</span><input class="inp" defaultValue="{{dish.till}}"></label>
+</div>
+<div class="ph" style="height: 64px">Options and modifiers</div>
+</sc-if>
+<sc-if value="{{dishTabRecipe}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px"><strong>Ingredients</strong><button class="btn" onClick="{{aiRecipe}}">Suggest with Dacy</button></div>
+<sc-if value="{{dish.noIng}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #555; padding: 12px 0">No ingredients yet. Add them, or let Dacy suggest them from your stock items; you check each one before saving.</div></sc-if>
+<sc-if value="{{dish.hasIng}}" hint-placeholder-val="{{true}}">
+<table class="tbl"><thead><tr><th scope="col">Ingredient</th><th scope="col">Amount</th><th scope="col">Cost</th><th scope="col"><span style="position: absolute; left: -9999px">Source</span></th></tr></thead><tbody>
+<sc-for list="{{dish.ing}}" as="i" hint-placeholder-count="4"><tr><td>{{i.n}}</td><td>{{i.q}}</td><td>{{i.c}}</td><td><sc-if value="{{i.ai}}" hint-placeholder-val="{{false}}"><span class="pill">Suggested by Dacy · check</span></sc-if></td></tr></sc-for>
+</tbody></table>
+</sc-if>
+<div style="display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap"><span>Cost per dish: <strong>{{dish.cost}}</strong></span><span>Margin: <strong>{{dish.margin}}</strong></span></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isNoTabsInfo}}" hint-placeholder-val="{{false}}"><div class="bx" style="padding: 16px; font-size: 13px">{{page.info}}</div></sc-if>
+</main>
+
+<sc-if value="{{askFolded}}" hint-placeholder-val="{{false}}"><button onClick="{{unfoldAsk}}" aria-label="Ask Dacy is folded while the drawer is open. Close the drawer to bring it back" title="Close the drawer to bring Ask Dacy back" style="position: fixed; z-index: 32; right: {{askFoldAt}}; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; font: inherit; font-size: 13px; font-weight: 600; padding: 14px 8px; border: 1px solid #9a9a9a; border-right: 0; border-radius: 8px 0 0 8px; background: #fff; cursor: pointer; box-shadow: -2px 0 8px rgba(0,0,0,.1)">Ask Dacy</button></sc-if>
+<sc-if value="{{askPanel}}" hint-placeholder-val="{{false}}">
+<aside aria-label="Ask Dacy" style="flex: 0 1 320px; min-width: 260px; border-left: 1px solid #d0d0d0; background: #fff; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><strong>Ask Dacy</strong><button class="btn" onClick="{{closeAsk}}" aria-label="Close Ask Dacy">✕</button></div>
+<div style="font-size: 12px; color: #555">Knows the page you're on. Answers only from your areas.</div>
+<div style="align-self: flex-end; background: #ececec; border-radius: 8px; padding: 8px 10px; font-size: 13px; max-width: 90%">How much did we spend with Greenfield this month?</div>
+<div style="border: 1px solid #d0d0d0; border-radius: 8px; padding: 10px; font-size: 13px; line-height: 1.45">£12.00, on one bill: TEST-001 on 7 Dec, for 5 kg of Vine Tomatoes.<div style="margin-top: 8px"><button class="lnk" onClick="{{askOpenBill}}">Open bill TEST-001</button></div></div>
+<div style="margin-top: auto"><input class="inp" placeholder="Ask, or tell Dacy to do something" aria-label="Ask Dacy"></div>
+</aside>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{outside}}" hint-placeholder-val="{{false}}"><div style="padding: 10px 16px; font-size: 12px; background: #fff; border-bottom: 1px solid #d0d0d0"><button class="lnk" onClick="{{backToApp}}">Back to the app</button></div></sc-if>
+<sc-if value="{{isSignup}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1; overflow-y: auto; display: flex; justify-content: center; padding: 40px 16px; box-sizing: border-box">
+<div class="bx" style="width: 100%; max-width: 560px; padding: 28px; display: flex; flex-direction: column; gap: 16px; align-self: flex-start">
+<div style="font-size: 12px; color: #555">Step {{su.n}} of 4</div>
+<div style="height: 6px; background: #e2e2e2; border-radius: 3px"><div style="height: 6px; background: #2b2b2b; border-radius: 3px; width: {{su.pct}}"></div></div>
+<h1 style="margin: 0; font-size: 22px">{{su.title}}</h1>
+<sc-for list="{{su.fields}}" as="f" hint-placeholder-count="3"><label><span class="lbl">{{f}}</span><input class="inp"></label></sc-for>
+<sc-if value="{{su.first}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{suGoogle}}">Continue with Google</button><div style="font-size: 13px; color: #444; display: flex; gap: 8px; align-items: center; flex-wrap: wrap">Already have an account? <button class="btn" onClick="{{suLogin}}">Log in</button><button class="btn" onClick="{{suReset}}">Forgot password</button></div></sc-if>
+
+<div style="display: flex; justify-content: space-between; gap: 8px"><sc-if value="{{su.canBack}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{suBack}}">Back</button></sc-if><span></span><button class="btn pri" onClick="{{suNext}}">{{su.next}}</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isGuest}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1; overflow-y: auto; display: flex; justify-content: center; padding: 40px 16px; box-sizing: border-box">
+<div class="bx" style="width: 100%; max-width: 480px; padding: 28px; display: flex; flex-direction: column; gap: 14px; align-self: flex-start">
+<h1 style="margin: 0; font-size: 22px">Book a table at Ember &amp; Oak Islington</h1>
+<sc-if value="{{guestDone}}" hint-placeholder-val="{{false}}">
+<div style="font-size: 14px; line-height: 1.5">You're booked: Friday 18 December 2026, 19:00, 2 guests. Code DACY-[CODE].<br>Ember &amp; Oak Islington, [VENUE ADDRESS].</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn">Add to calendar</button><button class="btn">Change or cancel</button></div>
+</sc-if>
+<sc-if value="{{guestForm}}" hint-placeholder-val="{{true}}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><label><span class="lbl">Guests</span><input class="inp" defaultValue="2"></label><label><span class="lbl">Date</span><input class="inp" defaultValue="Fri 18 Dec 2026"></label><label><span class="lbl">Time</span><input class="inp" defaultValue="19:00"></label><label><span class="lbl">Name</span><input class="inp"></label></div>
+<div style="font-size: 12px; color: #555">Times are checked against tables and covers. Full? The nearest free times show, or a large-party enquiry.</div>
+<button class="btn pri" onClick="{{guestBook}}">Confirm booking</button>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isNoAccess}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 64px 16px">
+<div class="bx" style="max-width: 460px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 20px">You don't have access to Reports</h1>
+<div style="font-size: 14px; line-height: 1.5">Sam Carter, the owner, decides what each person can see. Ask them to switch on Sales and profit for you.</div>
+<div><button class="btn pri" onClick="{{backToApp}}">Go to Home</button></div>
+
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasMenu}}" hint-placeholder-val="{{false}}">
+<div onClick="{{closeAll}}" style="position: fixed; inset: 0; z-index: 30"></div>
+<div class="bx" role="menu" aria-label="{{menu.title}}" style="position: fixed; z-index: 31; left: {{menu.left}}; right: {{menu.right}}; top: {{menu.top}}; bottom: {{menu.bottom}}; width: {{menu.width}}; max-height: 80vh; overflow-y: auto; padding: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.18); display: flex; flex-direction: column">
+<sc-if value="{{menu.hasTitle}}" hint-placeholder-val="{{true}}"><div style="font-size: 13px; font-weight: 600; padding: 8px 10px 6px">{{menu.title}}</div></sc-if>
+<sc-for list="{{menu.items}}" as="m" hint-placeholder-count="4">
+<sc-if value="{{m.isHead}}" hint-placeholder-val="{{false}}"><div style="font-size: 11px; font-weight: 600; color: #555; letter-spacing: .04em; padding: 10px 10px 4px; border-top: 1px solid #ececec; margin-top: 4px">{{m.label}}</div></sc-if>
+<sc-if value="{{m.isItem}}" hint-placeholder-val="{{true}}"><button class="nav" role="menuitem" onClick="{{m.fn}}" style="justify-content: flex-start"><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px"><span>{{m.label}}</span><sc-if value="{{m.hasSub}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #555">{{m.sub}}</span></sc-if></span></button></sc-if>
+</sc-for>
+
+</div>
+</sc-if>
+
+<sc-if value="{{hasSearch}}" hint-placeholder-val="{{false}}"><div onClick="{{closeAll}}" style="position: fixed; inset: 0; z-index: 30; background: transparent"></div></sc-if>
+
+<sc-if value="{{hasDrawer}}" hint-placeholder-val="{{false}}">
+<div onClick="{{closeAll}}" style="position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.2)"></div>
+<div role="dialog" aria-label="{{dr.title}}" style="position: fixed; z-index: 31; right: 0; top: 0; bottom: 0; width: {{dr.width}}; max-width: 100vw; background: #fff; border-left: 1px solid #b5b5b5; box-shadow: -6px 0 24px rgba(0,0,0,.15); display: flex; flex-direction: column">
+<div style="padding: 14px 18px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px; min-width: 0"><sc-if value="{{dr.hasBack}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{dr.back}}" aria-label="{{dr.backLabel}}" title="{{dr.backLabel}}">←</button></sc-if><div style="min-width: 0"><div style="font-size: 12px; color: #555">{{dr.kind}}</div><h2 style="margin: 0; font-size: 18px">{{dr.title}}</h2></div></div>
+<button class="btn" onClick="{{closeAll}}" aria-label="Close">✕</button>
+</div>
+<div style="padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{dr.hasFields}}" hint-placeholder-val="{{false}}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><sc-for list="{{dr.fields}}" as="f" hint-placeholder-count="4"><div><span class="lbl">{{f.k}}</span><div style="font-size: 14px">{{f.v}}</div></div></sc-for></div></sc-if>
+<sc-if value="{{dr.hasInputs}}" hint-placeholder-val="{{false}}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><sc-for list="{{dr.inputs}}" as="f" hint-placeholder-count="2"><label><span class="lbl">{{f.k}}</span><input class="inp" defaultValue="{{f.v}}"></label></sc-for></div></sc-if>
+<sc-if value="{{dr.hasLines}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap"><strong>{{dr.linesTitle}}</strong><sc-if value="{{dr.hasLineAct}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{dr.lineAct}}">{{dr.lineActLabel}}</button></sc-if></div>
+<table class="tbl"><thead><tr><sc-for list="{{dr.lineCols}}" as="h" hint-placeholder-count="4"><th scope="col">{{h}}</th></sc-for></tr></thead><tbody><sc-for list="{{dr.lines}}" as="l" hint-placeholder-count="2"><tr><sc-for list="{{l}}" as="cell" hint-placeholder-count="4"><td>{{cell}}</td></sc-for></tr></sc-for></tbody></table>
+</sc-if>
+<sc-if value="{{dr.hasChoice}}" hint-placeholder-val="{{false}}">
+<fieldset style="border: 1px solid #d6d6d6; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px"><legend style="font-size: 13px; font-weight: 600; padding: 0 4px">{{dr.choiceTitle}}</legend>
+<sc-for list="{{dr.choices}}" as="o" hint-placeholder-count="3"><label style="display: flex; gap: 8px; align-items: center; font-size: 13px"><input type="radio" name="drchoice" checked="{{o.on}}" onChange="{{o.pick}}"> {{o.label}}</label></sc-for>
+</fieldset>
+</sc-if>
+<sc-if value="{{dr.hasSwitches}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="lbl" style="width: 100%">Starting role</span><sc-for list="{{roles}}" as="ro" hint-placeholder-count="3"><sc-if value="{{ro.on}}" hint-placeholder-val="{{false}}"><button class="btn pri" onClick="{{ro.pick}}">{{ro.label}}</button></sc-if><sc-if value="{{ro.off}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{ro.pick}}">{{ro.label}}</button></sc-if></sc-for></div>
+<div style="font-size: 13px; background: #f3f3f3; border-radius: 6px; padding: 8px 10px">They'll get: <strong>{{accessSummary}}</strong></div>
+<sc-if value="{{cantSetAccess}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #555">Only the owner can change what someone can access. They'll start with the role's access.</div></sc-if>
+<div class="bx" style="display: flex; flex-direction: column">
+<sc-for list="{{areas}}" as="ar" hint-placeholder-count="10"><label style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #efefef; font-size: 13px"><span><strong style="font-weight: 600">{{ar.label}}</strong><sc-if value="{{ar.changed}}" hint-placeholder-val="{{false}}"> <span class="pill">{{ar.changeLabel}}</span></sc-if><br><span style="color: #555; font-size: 12px">{{ar.desc}}</span></span><input type="checkbox" checked="{{ar.on}}" disabled="{{cantSetAccess}}" onChange="{{ar.toggle}}" style="width: 18px; height: 18px"></label></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{dr.hasAdjust}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{adjusting}}" hint-placeholder-val="{{false}}"><div class="bx" style="padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: end; box-shadow: 0 2px 10px rgba(0,0,0,.12)"><label style="flex: 1 1 100px"><span class="lbl">Change by</span><input class="inp" defaultValue="-4"></label><label style="flex: 2 1 160px"><span class="lbl">Reason</span><input class="inp" defaultValue="Used in prep"></label><button class="btn pri" onClick="{{saveAdjust}}">Save</button></div></sc-if>
+<sc-if value="{{notAdjusting}}" hint-placeholder-val="{{true}}"><div><button class="btn" onClick="{{startAdjust}}">Adjust quantity</button></div></sc-if>
+</sc-if>
+<sc-for list="{{dr.sections}}" as="sec" hint-placeholder-count="2">
+<section style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 13px">{{sec.title}}</h3>
+<div class="bx" style="display: flex; flex-direction: column">
+<sc-for list="{{sec.rows}}" as="r" hint-placeholder-count="2">
+<div style="display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #efefef; font-size: 13px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span>{{r.text}}</span><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #555">{{r.sub}}</span></sc-if></div>
+<sc-if value="{{r.hasMeta}}" hint-placeholder-val="{{false}}"><span style="white-space: nowrap">{{r.meta}}</span></sc-if>
+<sc-if value="{{r.hasPill}}" hint-placeholder-val="{{false}}"><span class="pill">{{r.pill}}</span></sc-if>
+<sc-if value="{{r.hasAct}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{r.act}}">{{r.actLabel}}</button></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+<sc-if value="{{dr.hasNote}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #555; line-height: 1.45">{{dr.note}}</div></sc-if>
+</div>
+<div style="padding: 12px 18px; border-top: 1px solid #e0e0e0; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
+<sc-for list="{{dr.buttons}}" as="b" hint-placeholder-count="2"><sc-if value="{{b.pri}}" hint-placeholder-val="{{false}}"><button class="btn pri" onClick="{{b.fn}}">{{b.label}}</button></sc-if><sc-if value="{{b.sec}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{b.fn}}">{{b.label}}</button></sc-if></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasModal}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.3)"></div>
+<div class="bx" role="dialog" aria-label="{{md.title}}" style="position: fixed; z-index: 31; left: 50%; top: 120px; transform: translateX(-50%); width: min(440px, 92vw); padding: 18px; box-shadow: 0 6px 24px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">{{md.title}}</h2>
+<sc-if value="{{md.hasBody}}" hint-placeholder-val="{{false}}"><div style="font-size: 14px; line-height: 1.45">{{md.body}}</div></sc-if>
+<sc-for list="{{md.inputs}}" as="f" hint-placeholder-count="3"><label><span class="lbl">{{f.k}}</span><input class="inp" defaultValue="{{f.v}}"></label></sc-for>
+
+<div style="display: flex; gap: 8px; justify-content: flex-end"><button class="btn" onClick="{{closeAll}}">Cancel</button><button class="btn pri" onClick="{{md.ok}}">{{md.okLabel}}</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasFlow}}" hint-placeholder-val="{{false}}">
+<div role="dialog" aria-label="{{fl.title}}" style="position: fixed; inset: 0; z-index: 40; background: #fff; display: flex; flex-direction: column">
+<div style="padding: 14px 20px; border-bottom: 1px solid #d6d6d6; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<div><div style="font-size: 12px; color: #555">{{fl.progress}} · saves as you go</div><h2 style="margin: 0; font-size: 20px">{{fl.title}}</h2></div>
+<button class="btn" onClick="{{closeFlow}}">Leave and finish later</button>
+</div>
+<div style="flex: 1; overflow-y: auto; padding: 20px; display: flex; justify-content: center">
+<div style="width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: 16px">{{fl.stepTitle}}</h3>
+
+<sc-if value="{{fl.hasText}}" hint-placeholder-val="{{false}}"><div style="font-size: 14px; line-height: 1.5">{{fl.text}}</div></sc-if>
+<sc-for list="{{fl.rows}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; gap: 12px; align-items: center; border: 1px solid #d6d6d6; border-radius: 8px; padding: 10px 14px; flex-wrap: wrap">
+<div style="flex: 1 1 200px"><div style="font-weight: 600; font-size: 14px">{{r.name}}</div><div style="font-size: 12px; color: #555">{{r.sub}}</div></div>
+<sc-if value="{{r.hasInput}}" hint-placeholder-val="{{false}}"><input class="inp" style="width: 120px; min-height: 44px" value="{{r.val}}" onChange="{{r.change}}" aria-label="{{r.name}}"></sc-if>
+<sc-if value="{{r.hasPill}}" hint-placeholder-val="{{false}}"><span class="pill">{{r.pill}}</span></sc-if>
+<sc-if value="{{r.hasPick}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{r.pick}}" style="min-height: 44px">{{r.pickLabel}}</button></sc-if>
+<sc-if value="{{r.warn}}" hint-placeholder-val="{{false}}"><div style="flex: 1 1 100%; border: 2px solid #1a1a1a; border-radius: 6px; padding: 8px 10px; font-size: 13px">Out of range ({{r.range}}). What did you do? <span style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px"><sc-for list="{{actions}}" as="a" hint-placeholder-count="3"><sc-if value="{{a.on}}" hint-placeholder-val="{{false}}"><button class="btn pri" onClick="{{a.pick}}">{{a.label}}</button></sc-if><sc-if value="{{a.off}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{a.pick}}">{{a.label}}</button></sc-if></sc-for></span></div></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{fl.hasNote}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #555">{{fl.note}}</div></sc-if>
+</div>
+</div>
+<div style="padding: 14px 20px; border-top: 1px solid #d6d6d6; display: flex; justify-content: space-between; gap: 8px">
+<sc-if value="{{fl.canBack}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{flowBack}}" style="min-height: 44px">Back</button></sc-if><span></span>
+<sc-if value="{{fl.blocked}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #555; align-self: center">Record what you did about the reading first</span></sc-if>
+<sc-if value="{{fl.ready}}" hint-placeholder-val="{{true}}"><button class="btn pri" onClick="{{flowNext}}" style="min-height: 44px">{{fl.next}}</button></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+<div role="status" style="position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%); background: #2b2b2b; color: #fff; border-radius: 8px; padding: 10px 14px; display: flex; gap: 14px; align-items: center; font-size: 13px; max-width: 92vw; box-shadow: 0 6px 24px rgba(0,0,0,.25)">
+<span>{{toast.msg}}</span>
+<sc-if value="{{toast.hasLink}}" hint-placeholder-val="{{false}}"><button onClick="{{toast.link}}" style="font: inherit; background: none; border: 0; color: #fff; text-decoration: underline; cursor: pointer">{{toast.linkLabel}}</button></sc-if>
+<sc-if value="{{toast.undo}}" hint-placeholder-val="{{false}}"><button onClick="{{undo}}" style="font: inherit; background: none; border: 0; color: #fff; text-decoration: underline; cursor: pointer">Undo</button></sc-if>
+<button onClick="{{hideToast}}" aria-label="Dismiss" style="font: inherit; background: none; border: 0; color: #fff; cursor: pointer">✕</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"persona":{"editor":"enum","options":["owner","group","floor","kitchen","book","shift","rota","watch"],"default":"owner"},"view":{"editor":null},"tab":{"editor":null},"open":{"editor":null},"step":{"editor":null},"mode":{"editor":null},"screen":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+const ALL = ['sales','rota','staff','inventory','bills','menu','checklists','bookings','integrations','settings'];
+const PERSONAS = [
+  { id: 'owner', label: '1 Owner', name: 'Sam Carter', role: 'Owner', areas: ALL, owner: true },
+  { id: 'group', label: '2 Group owner', name: 'Sam Carter', role: 'Owner · 2 sites', areas: ALL, owner: true, group: true },
+  { id: 'floor', label: '3 Runs the floor', name: 'Chloe Bennett', role: 'Manager, without stock, bills and menu', areas: ['sales','rota','staff','checklists','bookings','integrations','settings'] },
+  { id: 'kitchen', label: '4 Runs the kitchen', name: 'Daniel Okafor', role: 'Head Chef', areas: ['inventory','bills','menu','checklists'] },
+  { id: 'book', label: '5 Bookkeeper', name: '[Bookkeeper]', role: 'Staff + bills, timesheets, sales', areas: ['bills','staff','sales'] },
+  { id: 'shift', label: '6 Shift worker', name: 'Grace Adeyemi', role: 'Staff', areas: [] },
+  { id: 'rota', label: '7 Staff + rota', name: 'Ethan Clarke', role: 'Staff + Rota', areas: ['rota'] },
+  { id: 'watch', label: '8 Watches numbers', name: '[Partner]', role: 'Staff + Sales and profit', areas: ['sales'] }
+];
+const ICONS = {
+  gFood: 'M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3M17 21V3c-2 1-3 3.5-3 7h3',
+  gCustomers: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a6 6 0 0 0-4-5.6',
+  gOperations: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M8.5 12l2 2 4-4M8.5 17h7',
+  gBusiness: 'M3 8h18v12H3zM8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M3 13h18',
+  home: 'M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M10 21v-6h4v6',
+  stock: 'M21 8 12 3 3 8v8l9 5 9-5V8ZM3 8l9 5 9-5M12 13v8',
+  buying: 'M3 4h2l2.4 11h10.2L20 7H6.5M9 20a1 1 0 1 0 0-.01M17 20a1 1 0 1 0 0-.01',
+  menu: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 6v4h3v8M17 3v18',
+  recipes: 'M4 11h16M5 11v5a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-5M8 7c0-1.5 1-2 1-3M12 7c0-1.5 1-2 1-3M16 7c0-1.5 1-2 1-3',
+  bookings: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  feedback: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+  team: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 6.5M22 20c0-3-2-5.2-5-5.8',
+  rota: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',
+  checks: 'M5 4h14v16H5zM8.5 12l2.5 2.5 4.5-5',
+  compliance: 'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM9 12l2 2 4-4',
+  finance: 'M4 7h16v12H4zM4 11h16M8 15h3',
+  orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',
+  reports: 'M4 20h16M7 16v-5M12 16V8M17 16V7'
+};
+const NAVG = [
+  { id: 'home', label: 'Home' },
+  { g: 'Food', items: [{ id: 'stock', label: 'Stock', need: ['inventory', 'bills'] }, { id: 'menu', label: 'Menu', need: ['menu'] }, { id: 'recipes', label: 'Recipes', need: ['menu'] }] },
+  { g: 'Customers', items: [{ id: 'bookings', label: 'Bookings', need: ['bookings'] }, { id: 'orders', label: 'Orders', need: ['sales'] }] },
+  { g: 'Operations', items: [{ id: 'team', label: 'Team', need: ['staff'] }, { id: 'rota', label: 'Rota', need: ['rota', 'staff'] }, { id: 'checks', label: 'Checklists', need: ['checklists'] }] },
+  { g: 'Business', items: [{ id: 'finance', label: 'Finance', need: ['sales', 'bills', 'staff'] }, { id: 'reports', label: 'Analytics', need: ['sales'] }, { id: 'compliance', label: 'Compliance', need: ['checklists'] }] }
+];
+const AREAS = [
+  ['sales','Sales and profit','Orders, sales, analytics, profit and cost figures'], ['rota','Rota','Build and publish the schedule'],
+  ['staff','Staff and timesheets','Staff profiles, pay, hours and approvals'], ['inventory','Inventory and waste','Stock, counts, waste and approvals'],
+  ['bills','Supplier bills','Suppliers, bills and orders'], ['menu','Menu and recipes','Dishes, recipes and costs per dish'],
+  ['checklists','Checklists and compliance','Run audits, set and edit tasks, temperatures'], ['bookings','Bookings','Create and change bookings (everyone can view them)'],
+  ['integrations','Integrations','Tills and delivery apps'], ['settings','Settings','Venue settings, locations and clock-in area']
+];
+const ROLE_AREAS = { STAFF: [], HEADCHEF: ['inventory','bills','menu','checklists'], MANAGER: ALL };
+const ROLE_NAMES = { STAFF: 'Staff', HEADCHEF: 'Head Chef', MANAGER: 'Manager' };
+const TABS = {
+  home: [], mywork: ['Shifts','Hours','Leave','Training','Documents'],
+  stock: ['Items','Orders','Waste','History'], buying: ['Purchase orders','Supplier list'], orders: [],
+  menu: ['Menu items','Till products'], recipes: ['Recipes','Prep'],
+  bookings: [], feedback: [],
+  team: ['People','Training'], rota: ['Schedule','Timesheets','Leave and availability'],
+  checks: [], compliance: ['Documents','Reports'],
+  finance: ['Bills','Spend','Payroll','Food cost','P&L'],
+  reports: ['Overview','Sales','Menu','Labour','Stock','Forecast'],
+  settings: ['Business','Sites','Team','Integrations','Group','Plan and billing'],
+  ordersheet: [], dish: ['Menu item','Recipe']
+};
+const TITLES = { home: 'Home', mywork: 'My shifts and hours', stock: 'Stock', buying: 'Suppliers', orders: 'Orders', menu: 'Menu', recipes: 'Recipes', bookings: 'Bookings', feedback: 'Feedback', team: 'Team', rota: 'Rota', checks: 'Checklists', compliance: 'Compliance', finance: 'Finance', reports: 'Analytics', settings: 'Settings', ordersheet: 'Order sheet', dish: 'Menu item' };
+const DEFAULT_TAB = { kitchen: { finance: 'Bills' }, book: { finance: 'Bills' }, floor: { reports: 'Sales' }, rota: { rota: 'Schedule' } };
+const PEOPLE = [['Sam Carter','Owner','Owner: everything','Has login','—'],['Chloe Bennett','Supervisor','Manager access','Has login','—'],['Daniel Okafor','Head Chef','Head Chef access','Has login','Allergen training due'],['Grace Adeyemi','Server','Staff','Has login','—'],['Aisha Rahman','Line Cook','Staff','No login yet','Right to work missing'],['Ethan Clarke','Bartender','Staff + Rota','Has login','—'],['Joseph Mensah','Kitchen Porter','Staff','Has login','—'],['Luca Bianchi','Server','Staff','Has login','—'],['Mia Thompson','Bartender','Staff','No login yet','—']];
+const WORKED = [['g','Grace Adeyemi','6.0 h','6.0 h','—'],['c','Chloe Bennett','15.0 h','15.4 h','+0.4 h'],['d','Daniel Okafor','16.0 h','16.5 h','+0.5 h'],['a','Aisha Rahman','8.0 h','8.0 h','—'],['e','Ethan Clarke','6.5 h','7.1 h','+0.6 h'],['j','Joseph Mensah','6.0 h','5.9 h','−0.1 h'],['l','Luca Bianchi','6.0 h','6.3 h','+0.3 h']];
+const OS = [
+  { sup: 'Rye & Crumb Bakery', cut: 'Order by 14:00 today', arrives: 'Arrives Tue 16 Dec', min: 50, items: [
+    ['buns', 'Brioche Burger Buns', 20, 60, 24, 'case of 24', 'each', 12, 13.20], ['sour', 'Sourdough Loaf (800g)', 3.84, 8, 1, 'loaf', 'each', 2, 4.16],
+    ['bagel', 'Plain bagels', 30, 24, 12, 'bag of 12', 'each', 3, 5.40], ['crois', 'Croissants (frozen)', 40, 36, 24, 'box of 24', 'each', 4, 14.40] ] },
+  { sup: 'Matthew Clark', cut: 'Order by 16:00 today', arrives: 'Arrives Wed 17 Dec', min: 150, items: [
+    ['hells', 'Camden Hells (30L keg)', 7.66, 10, 1, 'keg', 'kegs', 0.9, 128.00], ['coke', 'Coca-Cola 330ml', 325, 400, 24, 'case of 24', 'each', 30, 14.50], ['red', 'House Red – Montepulciano', 41.52, 36, 6, 'case of 6', 'bottles', 4, 42.00],
+    ['tonic', 'Fever-Tree tonic 200ml', 60, 48, 24, 'case of 24', 'each', 5, 16.80] ] },
+  { sup: 'Greenfield Fresh Produce', cut: 'Order by 18:00 today', arrives: 'Arrives Wed 17 Dec', min: 0, items: [
+    ['pot', 'Maris Piper Potatoes', 22, 25, 25, 'sack of 25 kg', 'kg', 6, 11.50], ['tom', 'Vine Tomatoes', 2.53, 8, 1, 'kg', 'kg', 1.5, 2.73] ] }
+];
+const ITEMS = [['Brioche Burger Buns','20 each','60','£0.55','Rye & Crumb Bakery','Dry store','Low'],['Sourdough Loaf (800g)','3.84 each','8','£4.16','Rye & Crumb Bakery','Dry store','Below par'],['Camden Hells (30L keg)','7.66 kegs','10','£140.40','Matthew Clark','Cellar','Below par'],['Coca-Cola 330ml','325 each','400','£0.75','Matthew Clark','Bar','Below par'],['Espresso Beans (Union Revelation)','1.47 kg','3 kg','£24.05','Bidfood','Dry store','Below par'],['Vine Tomatoes','7.53 kg','10 kg','£2.73','Greenfield Fresh Produce','Cold store','OK'],['Chicken Thighs','12.4 kg','10 kg','£6.80','Fenton & Sons Butchers','Cold store','OK'],['Beef Mince 20%','8.1 kg','8 kg','£7.95','Fenton & Sons Butchers','Cold store','OK'],['Maris Piper Potatoes','22 kg','25 kg','£0.62','Greenfield Fresh Produce','Dry store','Below par'],['House Red – Montepulciano','41.52 bottles','36','£6.40','Matthew Clark','Cellar','OK'],['Cheddar (mature)','4.2 kg','3 kg','£9.10','Bidfood','Cold store','OK'],['Basil','0 bunches','4','£1.20','Greenfield Fresh Produce','Cold store','Needs attention']];
+const STAFF = [['Grace Adeyemi','Server'],['Chloe Bennett','Supervisor'],['Daniel Okafor','Head Chef'],['Aisha Rahman','Line Cook'],['Ethan Clarke','Bartender'],['Joseph Mensah','Kitchen Porter'],['Luca Bianchi','Server']];
+const DAYS = ['Mon 14','Tue 15','Wed 16','Thu 17','Fri 18','Sat 19','Sun 20'];
+const BASE_SHIFTS = { 'Grace Adeyemi|Tue 15': '11:00–17:00', 'Grace Adeyemi|Fri 18': '17:00–23:00', 'Chloe Bennett|Mon 14': '10:00–18:00', 'Chloe Bennett|Fri 18': '16:00–23:00', 'Chloe Bennett|Sat 19': '16:00–23:00', 'Daniel Okafor|Mon 14': '08:00–16:00', 'Daniel Okafor|Wed 16': '08:00–16:00', 'Daniel Okafor|Fri 18': '14:00–22:00', 'Aisha Rahman|Thu 17': '12:00–20:00', 'Aisha Rahman|Sat 19': '12:00–20:00', 'Ethan Clarke|Sat 19': '17:00–23:30', 'Ethan Clarke|Fri 18': '17:00–23:30', 'Joseph Mensah|Tue 15': '16:00–23:00', 'Joseph Mensah|Sun 20': '12:00–18:00', 'Luca Bianchi|Wed 16': '17:00–23:00', 'Luca Bianchi|Sun 20': '12:00–18:00' };
+const UNAVAILABLE = { 'Aisha Rahman|Mon 14': 'Unavailable', 'Ethan Clarke|Mon 14': 'Evenings only', 'Luca Bianchi|Tue 15': 'Unavailable' };
+const FRIDGES = [['walk','Walk-in fridge','0–5 °C',0,5],['fish','Fish fridge','0–3 °C',0,3],['grill','Grill fridge','0–5 °C',0,5],['freezer','Freezer','−25 to −18 °C',-25,-18]];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let P = props || {};
+    this.state = { persona: P.persona || 'owner', view: P.view || 'home', tab: 0, overlay: null, drawer: null, modal: null, flow: null, step: 0, ask: false, toast: null, sel: {}, done: {}, prepAdded: true, batches: 1, shifts: {}, pending: 0, quick: null, adjusting: false, stockAdj: 0, readings: {}, action: null, inviteRole: 'HEADCHEF', inviteAccess: {}, arrival: 'all', linked: false, aiIng: false, dishNew: false, screen: P.screen || 'app', su: Number(P.step || 0), guestDone: false, clockedIn: false, site: 'Ember & Oak Islington', allSites: (P.persona === 'group'), getStarted: false, last: null, mode: P.mode || 'planned', filt: {}, navClosed: {}, navOpen: {}, osQty: {}, osMore: {}, moreItems: [] };
+    if (P.view === 'dish') this.state.aiIng = true;
+    if (P.view === 'buying') { this.state.view = 'stock'; if (P.tab === 'Supplier list') { Object.assign(this.state, this.suppliersDrawer()); } P = Object.assign({}, P, { tab: 'Orders' }); }
+    this.state.tab = P.tab ? Math.max(0, this.tabsFor(this.state.view).indexOf(P.tab)) : this.defaultTab(this.state.view);
+    if (P.open) Object.assign(this.state, this.openPatch(P.open));
+    if (P.open && P.step) this.state.step = Number(P.step);
+  }
+  me() { return PERSONAS.find((p) => p.id === this.state.persona) || PERSONAS[0]; }
+  has(a) { return this.me().areas.includes(a); }
+  H(f) { return (e) => { if (e && e.stopPropagation) e.stopPropagation(); f(e); }; }
+  defaultTab(view) { const want = (DEFAULT_TAB[this.state.persona] || {})[view]; const i = want ? this.tabsFor(view).indexOf(want) : 0; return i < 0 ? 0 : i; }
+  go(view, tab) { if (view === 'buying') { const list = tab === 'Supplier list'; this.go('stock', 'Orders'); if (list) this.setState(this.suppliersDrawer()); return; } const t = tab === undefined ? this.defaultTab(view) : typeof tab === 'string' ? Math.max(0, this.tabsFor(view).indexOf(tab)) : tab; this.setState({ view, tab: t, overlay: null, drawer: null, modal: null, quick: null, adjusting: false, screen: 'app' }); }
+  openPatch(code) {
+    const parts = String(code).split(':'), k = parts[0], arg = parts[1];
+    if (['new','search','sites','account','notifs','help'].includes(k)) return { overlay: k };
+    if (k === 'ask') return { ask: true };
+    if (k === 'item') return this.itemPatch(ITEMS[0]);
+    if (k === 'bill') return this.billPatch(arg === 'existing');
+    if (k === 'receive') return this.receivePatch();
+    if (k === 'person') return this.personPatch(arg || 'Aisha Rahman');
+    if (k === 'invite') return this.invitePatch();
+    if (k === 'booking') return { modal: this.bookingModal() };
+    if (k === 'waste') return { modal: this.wasteModal() };
+    if (k === 'publish') return { pending: 1, shifts: { 'Aisha Rahman|Tue 15': '11:00–17:00' }, modal: this.publishModal(1) };
+    if (k === 'checkwarn') return { flow: 'check', step: 0, readings: { walk: '4', fish: '6', grill: '3', freezer: '-18' }, action: null };
+    if (k === 'flow') return { flow: arg, step: 0, readings: {}, action: null };
+    if (k === 'quick') return { quick: 'Aisha Rahman|Tue 15' };
+    return {};
+  }
+  toast(msg, extra) { this.setState({ toast: Object.assign({ msg }, extra || {}) }); }
+  closeAll() { this.setState({ overlay: null, drawer: null, modal: null, adjusting: false }); }
+  sec(title, rows) { return { title, rows: rows.map((r) => { const o = Object.assign({ text: '', sub: '', meta: '', pill: '', actLabel: '', act: null }, r); o.hasSub = !!o.sub; o.hasMeta = !!o.meta; o.hasPill = !!o.pill; o.hasAct = !!o.actLabel; if (o.hasAct) o.act = this.H(r.fn || (() => this.toast(o.actLabel))); return o; }) }; }
+  itemPatch(row) {
+    const r = row || ITEMS[0], brioche = r[0] === ITEMS[0][0];
+    return { adjusting: false, drawer: { kind: 'Stock item', wide: true, title: r[0], adjust: true,
+      fields: [['Live stock', brioche ? (20 + this.state.stockAdj) + ' each' : r[1]], ['Par', r[2]], ['Cost per unit', r[3]], ['Supplier', r[4]], ['Storage', r[5]], ['Status', r[6]]],
+      sections: [
+        this.sec('Cost over time · from Finance', [{ text: r[3] + ' a unit', sub: '15 Dec · bill [BILL NO.] · ' + r[4], actLabel: 'Open bill', fn: () => this.openBill(true) }, { text: 'Previous cost', sub: '1 Dec · bill [BILL NO.]', meta: '+6%' }]),
+        this.sec('Last stocktake', [{ text: '7 Dec · counted ' + r[1], meta: brioche ? '£24.20 less than expected' : 'Matched', actLabel: 'See variance', fn: () => this.setState(this.stocktakeDrawer(false)) }]),
+        this.sec('Waste this week', brioche ? [{ text: '4 each · Spoiled', sub: '15 Dec · Sam Carter', meta: '£2.20' }] : [{ text: 'None logged' }]),
+        this.sec('Used in · from Recipes', [{ text: 'Bacon Double Cheese', meta: '1 a portion', actLabel: 'Open', fn: () => this.setState({ view: 'dish', tab: 1, drawer: null, dishNew: false, aiIng: true }) }, { text: 'Classic Cheeseburger', meta: '1 a portion' }]),
+        this.sec('On order · from Orders', [{ text: brioche ? 'Suggested: 2 cases of 24' : 'Nothing on order', actLabel: brioche ? 'Order sheet' : '', fn: () => this.go('ordersheet') }])
+      ],
+      buttons: [{ label: 'Log waste', fn: this.H(() => this.setState({ drawer: null, modal: this.wasteModal() })) }, { label: 'Order more', pri: true, fn: this.H(() => this.go('ordersheet')) }] } };
+  }
+  personPatch(name) {
+    const row = PEOPLE.find((x) => x[0] === name) || [name, 'Line Cook', 'Staff', 'No login yet', '—'];
+    const owner = this.me().owner, newStarter = row[3] !== 'Has login';
+    const secs = [this.sec(newStarter ? 'Getting started · 2 of 5 done' : 'Getting started · done', newStarter ? [{ text: 'Added to Dacy', pill: 'Done' }, { text: 'Contract signed', pill: 'Done' }, { text: 'Invite to log in', sub: 'So they can see shifts and clock in', actLabel: 'Send invite', fn: () => this.toast('Invite sent to ' + row[0]) }, { text: 'Right to work', sub: 'Passport or share code · kept in Compliance', actLabel: 'Upload', fn: () => this.dr('Upload', 'Right to work · ' + row[0], { inputs: [['Document', 'Passport or share code'], ['Checked by', this.me().label || 'Sam Carter'], ['Expires', '']], buttons: [{ label: 'Upload', pri: true, fn: this.H(() => { this.setState(this.personPatch(row[0])); this.toast('Right to work uploaded · kept in Compliance', { undo: true }); }) }] }) }, { text: 'Food hygiene level 2', sub: 'Training', actLabel: 'Assign', fn: () => this.dr('Training', 'Assign training · ' + row[0], { inputs: [['Course', 'Food hygiene level 2'], ['Due by', '31 Dec 2026']], buttons: [{ label: 'Assign', pri: true, fn: this.H(() => { this.setState(this.personPatch(row[0])); this.toast('Training assigned to ' + row[0], { undo: true }); }) }] }) }] : [{ text: 'Right to work, contract, training', pill: 'Done' }])];
+    if (this.has('rota') || this.has('staff')) secs.push(this.sec('This week · from Rota', [{ text: 'Thu 17 Dec', sub: row[1], meta: '12:00–20:00' }, { text: 'Sat 19 Dec', sub: row[1], meta: '12:00–20:00' }, { text: 'Hours worked', meta: '8.0 h · approved' }, { text: 'Availability', meta: 'Not Mondays' }, { text: 'Holiday left this year', meta: '[DAYS] days' }]));
+    if (this.has('staff')) secs.push(this.sec('Pay · from Finance', [{ text: 'Wage', meta: '£[WAGE]/hr' }, { text: 'This pay period', meta: '£[GROSS] · 32.0 h' }]));
+    secs.push(this.sec('Training', [{ text: 'Assign a course', actLabel: 'Assign', fn: () => this.dr('Training', 'Assign training · ' + row[0], { inputs: [['Course', ''], ['Due by', '']], buttons: [{ label: 'Assign', pri: true, fn: this.H(() => { this.setState(this.personPatch(row[0])); this.toast('Training assigned', { undo: true }); }) }] }) }, { text: 'Food hygiene level 2', meta: newStarter ? 'Not started' : 'Valid to Mar 2027' }, { text: 'Allergen awareness', meta: row[4] === 'Allergen training due' ? 'Due 2 Jan' : 'Valid' }]));
+    secs.push(this.sec('Documents · from Compliance', [{ text: 'Upload a document', actLabel: 'Upload', fn: () => this.dr('Upload', 'Upload for ' + row[0], { inputs: [['Document', ''], ['Type', 'Contract'], ['Needs signing by', row[0]]], buttons: [{ label: 'Upload', pri: true, fn: this.H(() => { this.setState(this.personPatch(row[0])); this.toast('Uploaded · kept in Compliance', { undo: true }); }) }] }) }, { text: 'Contract', pill: 'Signed' }, { text: 'Right to work', pill: row[4] === 'Right to work missing' ? 'Missing' : 'Checked' }]));
+    secs.push(this.sec('Access', [{ text: row[2], sub: owner ? 'Areas can be switched on or off' : 'Only the owner can change areas', actLabel: owner ? 'Change' : '', fn: () => this.setState(this.invitePatch()) }]));
+    return { drawer: { kind: 'Person', wide: true, title: row[0], fields: [['Works as', row[1]], ['Access', row[2]], ['Login', row[3]], ['Needs attention', row[4]]], sections: secs, buttons: [{ label: 'Add a shift', fn: this.H(() => this.dr('Shift', 'Add a shift · ' + row[0], { inputs: [['Day', 'Tue 15 Dec'], ['Time', '11:00–17:00'], ['Works as', row[1]]], why: 'Free that day. It goes on the rota as a draft; publish to tell them.', buttons: [{ label: 'Add shift', pri: true, fn: this.H(() => { const sh = Object.assign({}, this.state.shifts, { [row[0] + '|Tue 15']: '11:00–17:00' }); this.setState(Object.assign({ shifts: sh, pending: this.state.pending + 1 }, this.personPatch(row[0]))); this.toast('Shift added as a draft · publish from Rota', { undo: true }); }) }] })) }, { label: 'Edit details', pri: true, fn: this.H(() => this.toast('Details open for editing in this drawer')) }] } };
+  }
+  invitePatch() { return { drawer: { kind: 'Team', invite: true, title: 'Add someone' }, inviteRole: 'HEADCHEF', inviteAccess: {} }; }
+  publishModal(n) { return { title: 'Publish ' + n + ' change' + (n > 1 ? 's' : '') + '?', body: 'Aisha Rahman will be told about her new shift. Everyone else’s rota is unchanged.', ok: this.H(() => { this.setState({ pending: 0, modal: null }); this.toast('Rota published · 1 person told'); }), okLabel: 'Publish' }; }
+  uploadModal(what) { return { title: 'Upload a document', inputs: [['Document', what || ''], ['Type', 'Food safety'], ['Expires', ''], ['Needs signing by', 'No one']], ok: this.H(() => { this.closeAll(); this.toast('Document uploaded', { undo: true }); }), okLabel: 'Upload' }; }
+  trainingModal(who) { return { title: 'Assign training', inputs: [['Person', who || ''], ['Course', 'Food hygiene level 2'], ['Due by', '31 Dec 2026']], ok: this.H(() => { this.closeAll(); this.toast('Training assigned', { undo: true }); }), okLabel: 'Assign' }; }
+  D(kind, title, o) { const x = o || {}; return { overlay: null, modal: null, drawer: { prev: x.noBack ? null : this.state.drawer, kind, title, wide: x.wide !== false, fields: x.fields, inputs: x.inputs, why: x.why, sections: (x.sections || []).map(([t, rows]) => this.sec(t, rows)), buttons: x.buttons || [{ label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast(x.saved || 'Saved'); }) }] } }; }
+  dr(kind, title, o) { this.setState(this.D(kind, title, o)); }
+  md(title, o) { const x = o || {}; this.setState({ overlay: null, drawer: null, modal: { title, body: x.body, inputs: x.inputs, ok: this.H(() => { this.closeAll(); this.toast(x.done || 'Saved', x.undo ? { undo: true } : undefined); }), okLabel: x.ok || 'Save' } }); }
+  stocktakeDrawer(today) { return this.D('Stocktake', today ? 'Stocktake · today' : 'Stocktake · 7 Dec 2026', { fields: today ? [['Counted', '9 of 42 items · the rest kept their stock'], ['Expected vs counted', '£36.64 less'], ['As % of sales', '0.4%']] : [['Counted by', 'Daniel Okafor'], ['Counted', '42 of 42 items · 48 minutes'], ['Expected vs counted', '£120.61 less'], ['As % of sales', '1.2% · target under 2%']], why: 'Variance: what Dacy expected from sales, bills and waste, against what was counted.', sections: [['Biggest differences', [{ text: 'Camden Hells (30L keg)', sub: 'Counted 7 · expected 7.66 · check for waste not logged', meta: '£92.66 less' }, { text: 'Brioche Burger Buns', sub: 'Counted 20 · expected 64', meta: '£24.20 less', actLabel: 'Open item', fn: () => this.setState(this.itemPatch(ITEMS[0])) }, { text: 'Coca-Cola 330ml', sub: 'Counted 320 · expected 325', meta: '£3.75 less' }]]].concat(this.has('menu') ? [['Expected waste in recipes · from Recipes', [{ text: 'Vine Tomatoes', meta: '8% expected' }, { text: 'Beef Mince 20%', meta: '3% expected' }]]] : []).concat(this.has('sales') ? [['Over time · in Analytics', [{ text: 'Variance as % of sales, 8 weeks', actLabel: 'Open', fn: () => this.go('reports', 'Stock') }]]] : []), buttons: [{ label: 'Export', fn: this.H(() => this.toast('Stocktake downloaded as CSV')) }].concat(this.has('bills') ? [{ label: 'Order to par', pri: true, fn: this.H(() => this.go('ordersheet')) }] : []) }); }
+  suppliersDrawer() { const list = [['Greenfield Fresh Produce', 'Mon, Wed, Fri', '£612'], ['Fenton & Sons Butchers', 'Tue, Thu', '£540'], ['Rye & Crumb Bakery', 'Tue, Fri', '£318'], ['Matthew Clark', 'Tue', '£420'], ['Bidfood', 'Wed', '£250']]; return this.D('Suppliers', 'Suppliers', { sections: [['5 suppliers', list.map(([n, days, spend]) => ({ text: n, sub: 'Delivers ' + days + ' · cut-off 14:00 the day before', meta: this.has('bills') ? spend + ' this month' : '', actLabel: 'Open', fn: () => this.dr('Supplier', n, { fields: [['Contact', '[CONTACT]'], ['Delivers', days], ['Cut-off', '14:00 the day before'], ['Account number', '[ACCOUNT]'], ['Minimum order', '£50']], sections: [['Recent orders', [{ text: 'PO-2026-0001', meta: '7 Dec' }]], ['Bills · from Finance', [{ text: 'TEST-002', meta: '£53.87 · approved' }]]], buttons: [{ label: 'Edit', fn: this.H(() => this.toast('Editing in this drawer')) }, { label: 'Order stock', pri: true, fn: this.H(() => this.go('ordersheet')) }] }) }))]], buttons: [{ label: 'Add supplier', pri: true, fn: this.H(() => this.dr('Supplier', 'Add a supplier', { inputs: [['Name', ''], ['Email for orders', ''], ['Delivers on', ''], ['Cut-off', ''], ['Minimum order', '']], saved: 'Supplier added' })) }] }); }
+  chartOf(raw) {
+    const title = raw.replace(' [chart]', '');
+    const W = ['9 Nov', '16 Nov', '23 Nov', '30 Nov', '7 Dec', '14 Dec'], M = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const D = {
+      'Sales by week': ['col', W, [16200, 17050, 16800, 17400, 17380, 18420], (v) => '£' + (v / 1000).toFixed(1) + 'k', 'Sales up 6% on last week · food cost 29.4% · labour 27.8%'],
+      'Where the money goes this month': ['row', ['Food and drink', 'Staff', 'Rent', 'Utilities', 'Royalty', 'Other'], [21800, 20600, 6500, 1240, 3120, 2400], (v) => '£' + v.toLocaleString('en-GB'), 'Of £74,200 sales'],
+      'Spend by supplier': ['row', ['Greenfield Fresh Produce', 'Fenton & Sons Butchers', 'Matthew Clark', 'Rye & Crumb Bakery', 'Bidfood'], [612, 540, 420, 318, 250], (v) => '£' + v, '£2,140 this month'],
+      'Spend over time': ['col', W, [1980, 2210, 2050, 2240, 2190, 2140], (v) => '£' + v.toLocaleString('en-GB'), '−4% on last month'],
+      'Food cost % over time': ['col', W, [31.2, 30.6, 30.1, 29.9, 30.4, 29.4], (v) => v + '%', 'Target 30%', 30],
+      'Profit and loss by month': ['col', M, [7200, 8100, 6900, 8800, 9600, 9140], (v) => '£' + (v / 1000).toFixed(1) + 'k', 'Net profit · Dec so far'],
+      'Checks on time over 30 days': ['col', ['W1', 'W2', 'W3', 'W4', 'This week'], [95, 98, 96, 99, 97], (v) => v + '%', 'Target 95%', 95],
+      'Variance as % of sales, last 8 stocktakes': ['col', ['19 Oct', '26 Oct', '2 Nov', '9 Nov', '16 Nov', '23 Nov', '30 Nov', '7 Dec'], [1.8, 1.4, 2.3, 1.1, 0.9, 0.2, 0.7, 1.2], (v) => v + '%', 'Target under 2%', 2],
+      'Waste by reason': ['row', ['Spoiled', 'Out of date', 'Dropped', 'Over-prepped'], [23.8, 8.2, 4.1, 2.3], (v) => '£' + v.toFixed(2), '£38.40 this week'],
+      'Covers by week': ['col', ['9 Nov', '16 Nov', '23 Nov', '30 Nov', '7 Dec', '14 Dec'], [540, 575, 560, 590, 561, 612], (v) => String(v), '612 this week · 2 no-shows'],
+      'Stock value over time': ['col', W, [4520, 4710, 4630, 4980, 4760, 4812], (v) => '£' + v.toLocaleString('en-GB'), '£4,812 now'],
+    };
+    const tab = title.replace(/ (over time|breakdown)$/, '');
+    const G = {
+      Overview: [[18420, 'Sales'], [612, 'Covers']], Sales: ['col', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], [1890, 2140, 2280, 2510, 3850, 4210, 1540], (v) => '£' + v.toLocaleString('en-GB'), 'This week · £18,420'],
+      Menu: ['row', ['Camden Hells (pint)', 'Skin-on Fries', 'Classic Cheeseburger', 'Bacon Double Cheese', '10oz Ribeye'], [210, 140, 112, 88, 41], (v) => v + ' sold', 'Best sellers this week'],
+      Labour: ['col', W, [28.9, 27.6, 28.4, 27.1, 28.2, 27.8], (v) => v + '%', 'Target 28%', 28],
+      Waste: ['row', ['Spoiled', 'Out of date', 'Dropped', 'Over-prepped'], [23.8, 8.2, 4.1, 2.3], (v) => '£' + v.toFixed(2), '£38.40 this week'],
+      Bookings: ['col', W, [540, 575, 560, 590, 561, 612], (v) => String(v), 'Covers a week'],
+      Stock: D['Stock value over time'], Forecast: ['col', ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], [2100, 2240, 2380, 2600, 3900, 4210, 1670], (v) => '£' + v.toLocaleString('en-GB'), 'Next week · £19,100'],
+    };
+    let d = D[title] || (Array.isArray(G[tab]) && typeof G[tab][0] === 'string' ? G[tab] : null);
+    if (!d) d = ['col', W, [16200, 17050, 16800, 17400, 17380, 18420], (v) => '£' + (v / 1000).toFixed(1) + 'k', 'Last 6 weeks'];
+    if (/breakdown$/.test(title) && d[0] === 'col') d = ['row', ['Dine in', 'Takeaway', 'Uber Eats', 'Deliveroo'], [64, 18, 11, 7], (v) => v + '%', 'By channel'];
+    const [kind, labels, vals, f, sum, target] = d, max = Math.max(...vals, target || 0) * 1.12;
+    const bars = labels.map((l, i) => ({ l, v: f(vals[i]), h: Math.round(vals[i] / max * 100) + '%', c: i === labels.length - 1 && kind === 'col' ? '#2b2b2b' : '#9a9a9a' }));
+    return { title, sum, isCol: kind === 'col', isRow: kind === 'row', bars, hasTarget: !!target, targetAt: target ? Math.round(target / max * 100) + '%' : '0', targetLabel: target ? 'Target ' + f(target) : '', alt: title + ': ' + labels.map((l, i) => l + ' ' + f(vals[i])).join(', ') };
+  }
+  helpDrawer(page) { this.dr('Help', 'Help for ' + page, { inputs: [['Ask the help assistant', 'e.g. how do I undo a stocktake?']], sections: [['Articles for this page', [{ text: 'Getting started with ' + page, sub: '3 min read', actLabel: 'Read' }, { text: 'Common questions', sub: '5 answers', actLabel: 'Read' }]], ['Videos', [{ text: page + ' in 2 minutes', sub: 'Tutorial', actLabel: 'Watch' }]]], buttons: [{ label: 'Contact support', fn: this.H(() => this.supportDrawer()) }, { label: 'Ask', pri: true, fn: this.H(() => this.dr('Help', 'Help assistant', { fields: [['You asked', 'How do I undo a stocktake?'], ['Answer', 'Open Stock › History, filter by Stocktakes, open the stocktake and choose Undo. Stock goes back to what it was before.'], ['From', 'Help centre: Stocktakes']], buttons: [{ label: 'Not helpful: contact support', fn: this.H(() => this.supportDrawer()) }, { label: 'Thanks', pri: true, fn: this.H(() => this.closeAll()) }] })) }] }); }
+  supportDrawer() { this.dr('Help', 'Contact support', { inputs: [['What’s it about?', ''], ['Message', '']], buttons: [{ label: 'Send', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Sent · we reply within a working day'); }) }] }); }
+  simpleDrawer(kind, title, fields, sections, buttons) { return this.H(() => this.setState({ drawer: { kind, title, wide: !!sections, fields, sections: (sections || []).map(([t, rows]) => this.sec(t, rows)), buttons: buttons || [] } })); }
+
+  queue() {
+    const all = [
+      { id: 'w1', need: 'inventory', text: 'Waste · Maris Piper Potatoes, 3.25 kg', sub: 'Logged by Kieran Walsh · Spoiled' },
+      { id: 'h1', need: 'staff', text: 'Hours · 7 timesheets this week', sub: '205.5 h waiting for approval' },
+      { id: 'l1', need: 'rota', text: 'Leave · Grace Adeyemi, Thu 17 Dec', sub: 'Holiday, 1 day' },
+      { id: 'b1', need: 'bills', text: 'Bill · Rye & Crumb Bakery, [NO.]', sub: 'Matched to an order · price check passed' },
+      { id: 'c1', need: 'sales', text: 'Cost change · Vine Tomatoes £3.38 → £2.73', sub: 'From bill TEST-001' },
+      { id: 'd1', need: 'owner', text: 'From Dacy · Order 40 Brioche Burger Buns', sub: 'Below par before Friday’s covers' }
+    ];
+    return all.filter((q) => (q.need === 'owner' ? this.me().owner : this.has(q.need)));
+  }
+
+  homeCards() {
+    const p = this.me(), s = this.state, cards = [];
+    const L = (text, sub, extra) => Object.assign({ text, sub: sub || '', hasSub: !!sub, check: false, selected: false, toggle: null, done: false, doneLabel: '', hasAct: false, act: null, actLabel: '', hasAct2: false, act2: null, act2Label: '' }, extra || {});
+    const C = (title, lines, extra) => Object.assign({ title, tag: '', hasTag: false, lines, isEmpty: false, empty: '', hasFoot: false, foot: [] }, extra || {});
+    if (p.group && s.allSites) cards.push(C('All locations', [L('Ember & Oak Islington', 'Checks 1 due · 6 items low · 0 bookings', { hasAct: true, actLabel: 'Open', act: this.H(() => this.setState({ site: 'Ember & Oak Islington', allSites: false })) }), L('[Second site]', 'Checks done · 2 deliveries today', { hasAct: true, actLabel: 'Open', act: this.H(() => this.setState({ site: '[Second site]', allSites: false })) })], { hasTag: true, tag: 'Group' }));
+    if (p.owner && s.getStarted) cards.push(C('Get started', [L('Connect your till', '', { done: true, doneLabel: 'Done' }), L('Add your team'), L('Add suppliers and stock items')], { hasTag: true, tag: '1 of 3' }));
+    const q = this.queue().filter((x) => !s.done[x.id]);
+    if (this.queue().length) {
+      const lines = q.map((x) => L(x.text, x.sub, { check: true, selected: !!s.sel[x.id], toggle: this.H(() => this.setState((st) => ({ sel: Object.assign({}, st.sel, { [x.id]: !st.sel[x.id] }) }))), hasAct: true, actLabel: 'Approve', act: this.H(() => this.approve([x.id])), hasAct2: true, act2Label: 'Look', act2: this.H(() => this.setState({ drawer: { kind: 'Waiting for you', title: x.text, fields: [['Details', x.sub], ['Approve here or on the item', 'Same result']] } })) }));
+      const sel = q.filter((x) => s.sel[x.id]).map((x) => x.id);
+      cards.push(C('Waiting for you', lines, { hasTag: true, tag: q.length + ' waiting', isEmpty: q.length === 0, empty: 'Nothing waiting', hasFoot: q.length > 0, foot: [{ label: sel.length ? 'Approve ' + sel.length + ' selected' : 'Select all', fn: this.H(() => sel.length ? this.approve(sel) : this.setState({ sel: Object.fromEntries(q.map((x) => [x.id, true])) })) }] }));
+    }
+    if (p.id !== 'watch' && p.id !== 'book') cards.push(C('Checks due', s.done.check ? [] : [L('Morning fridge & freezer temperatures', 'Due by 11:30 · 4 readings', { hasAct: true, actLabel: 'Start', act: this.H(() => this.setState({ flow: 'check', step: 0, readings: {}, action: null })) })], { isEmpty: !!s.done.check, empty: 'All checks done' }));
+    if (this.has('bills') && p.id !== 'book') cards.push(C('Arriving and to order', [L('Matthew Clark · delivery today', s.done.recv ? 'Received' : '8 lines expected', s.done.recv ? { done: true, doneLabel: 'Received' } : { hasAct: true, actLabel: 'Receive', act: this.H(() => this.openReceive()) }), L('6 items below par', 'Cut-off for Rye & Crumb Bakery: [CUT-OFF TIME]', { hasAct: true, actLabel: 'Order sheet', act: this.H(() => this.go('ordersheet')) })]));
+    if (p.id === 'kitchen') cards.push(C('Low stock', [L('Brioche Burger Buns', '20 each · par 60'), L('Sourdough Loaf (800g)', '3.84 each · par 8'), L('Camden Hells (30L keg)', '7.66 each · par 10')], { hasFoot: true, foot: [{ label: 'All stock', fn: this.H(() => this.go('stock')) }] }));
+    if (p.id === 'kitchen') cards.push(C('Prep today', [L('House tomato sauce', '5 L batches · ' + s.batches + ' of 3 done', { hasAct: true, actLabel: '+1 batch', act: this.H(() => { this.setState({ batches: s.batches + 1 }); this.toast('Batch logged: House tomato sauce', { undo: true }); }) }), L('Burger patties', 'Trays of 20 · 0 of 4 done', { hasAct: true, actLabel: '+1 batch', act: this.H(() => this.toast('Batch logged: Burger patties', { undo: true })) })], { hasFoot: true, foot: [{ label: 'All prep', fn: this.H(() => this.go('recipes', 'Prep')) }] }));
+    if (p.id !== 'book' && p.id !== 'watch') cards.push(C('Today’s bookings', s.done.booking ? [L('19:00 · [GUEST NAME], 2 guests', 'Phone booking')] : [], { isEmpty: !s.done.booking, empty: '0 bookings today · 0 covers', hasFoot: true, foot: (this.has('bookings') || p.owner) ? [{ label: '+ Add', fn: this.H(() => this.openBooking()) }] : [{ label: 'View only', fn: this.H(() => this.toast('Only people with Bookings can add or change bookings')) }] }));
+    if (p.owner || p.id === 'floor') cards.push(C('Who’s on', [L('Grace Adeyemi', 'Server · 11:00–17:00 · not clocked in'), L('Chloe Bennett', 'Supervisor · off today')], { hasFoot: true, foot: [{ label: 'Open the rota', fn: this.H(() => this.go('rota', 'Schedule')) }] }));
+    if (['shift','rota','floor','kitchen'].includes(p.id)) cards.push(C('My next shift', [L(p.id === 'shift' ? 'Today · 11:00–17:00 · Server' : 'Mon 14 Dec · 10:00–18:00', s.clockedIn ? 'Clocked in at 11:02' : 'Ember & Oak Islington', { hasAct: true, actLabel: s.clockedIn ? 'Clock out' : 'Clock in', act: this.H(() => { this.setState({ clockedIn: !s.clockedIn }); this.toast(s.clockedIn ? 'Clocked out' : 'Clocked in at 11:02', { undo: true }); }) })]));
+    if (['shift','rota'].includes(p.id)) { cards.push(C('My hours', [L('This week: 32.0 h', '4 shifts · pay [PAY]')], { hasFoot: true, foot: [{ label: 'All my hours', fn: this.H(() => this.go('mywork', 'Hours')) }] })); cards.push(C('My leave', [L('Holiday · Thu 17 Dec', 'Pending')], { hasFoot: true, foot: [{ label: 'Request leave', fn: this.H(() => this.setState({ modal: { title: 'Request leave', inputs: [['Type', 'Holiday'], ['From', ''], ['To', ''], ['Note', '']], ok: this.H(() => { this.closeAll(); this.toast('Request sent to your manager'); }), okLabel: 'Send request' } })) }] })); }
+    if (p.owner) cards.push(C('Suggestions from Dacy', [L('Friday looks busy: 40 more covers than usual', 'Add one server 18:00–23:00?', { hasAct: true, actLabel: 'Yes', act: this.H(() => this.toast('Shift added to Friday as a draft')), hasAct2: true, act2Label: 'No', act2: this.H(() => this.toast('Dismissed')) })], { hasTag: true, tag: 'AI' }));
+    return cards;
+  }
+  approve(ids) {
+    const done = Object.assign({}, this.state.done); ids.forEach((i) => { done[i] = true; });
+    this.setState({ done, sel: {}, last: { done: this.state.done } });
+    this.toast(ids.length + (ids.length === 1 ? ' approved' : ' approved together'), { undo: true });
+  }
+
+  tabsFor(view) {
+    const p = this.me();
+    let tabs = TABS[view] || [];
+    if (view === 'stock') tabs = tabs.filter((t) => t === 'Orders' ? this.has('bills') : this.has('inventory'));
+    if (view === 'rota') tabs = [['Schedule', this.has('rota')], ['Timesheets', this.has('staff')], ['Leave and availability', this.has('rota')]].filter((x) => x[1]).map((x) => x[0]);
+    if (view === 'finance') { const need = { Overview: 'sales', Bills: 'bills', Spend: 'bills', Payroll: 'staff', 'Food cost': 'sales', 'P&L': 'sales' }; tabs = tabs.filter((t) => this.has(need[t])); }
+    if (view === 'settings') tabs = tabs.filter((t) => (t !== 'Plan and billing' || p.owner) && (t !== 'Group' || p.group) && (t !== 'Integrations' || this.has('integrations')));
+    return tabs;
+  }
+  tabName() { return this.tabsFor(this.state.view)[this.state.tab]; }
+  R(cells, extra) { return Object.assign({ cells, open: null, hasAct: false, act: null, actLabel: '', hasAct2: false, act2: null, act2Label: '', hasCheck: false, selected: false, toggle: null, stop: (e) => e.stopPropagation() }, extra || {}); }
+  I(title, sub, extra) { const o = Object.assign({ title, sub: sub || '', meta: '', time: '', pill: '', acts: [], open: null }, extra || {}); o.hasSub = !!o.sub; o.hasMeta = !!o.meta; o.hasTime = !!o.time; o.hasPill = !!o.pill; o.hasActs = o.acts.length > 0; o.hasOpen = !!o.open; o.noOpen = !o.open; return o; }
+  Ac(label, fn, pri) { return { label, fn: this.H(fn), pri: !!pri, sec: !pri }; }
+  G(title, items, empty) { return { title, hasTitle: !!title, count: String(items.length), items, isEmpty: items.length === 0 && !!empty, empty: empty || '' }; }
+  info(kind, title, fields, why, extra) { return this.H(() => this.setState({ drawer: Object.assign({ kind, title, fields, why }, extra || {}) })); }
+  content() {
+    let v = this.state.view, s = this.state, p = this.me(), R = this.R.bind(this), I = this.I.bind(this), Ac = this.Ac.bind(this), G = this.G.bind(this);
+    const tab = this.tabName();
+    const C = (type, extra) => Object.assign({ type, cols: [], rows: [], groups: [], tiles: [], charts: [], empty: '', emptyAct: null, emptyActLabel: '', footNote: '', bulk: null, bulkLabel: '', selectAll: null, save: null, filters: [], search: '', slices: [] }, extra || {});
+    const T = (k, val, note) => ({ k, v: val, note: note || '', hasNote: !!note });
+    const S = (title, from, lines, goTo) => ({ title, from, lines: lines.map(([text, meta]) => ({ text, meta: meta || '' })), go: this.H(goTo || (() => {})), goLabel: 'Open ' + from });
+    const save = this.H(() => this.toast('Saved'));
+    const filt = s.filt[v + '|' + tab] || 0;
+    if (v === 'stock' && tab === 'Orders') v = 'buying';
+    if (v === 'stock') {
+      if (tab === 'Items') {
+        const F = ['All', 'Below par', 'Needs attention', 'Cold store', 'Dry store', 'Bar and cellar'];
+        const keep = (r) => filt === 0 || (filt === 1 && /Low|Below/.test(r[6])) || (filt === 2 && r[6] === 'Needs attention') || (filt === 3 && r[5] === 'Cold store') || (filt === 4 && r[5] === 'Dry store') || (filt === 5 && /Bar|Cellar/.test(r[5]));
+        return C('table', { tiles: [T('Stock value', '£4,812', 'At last cost'), T('Below par', '6', 'Order sheet ready'), T('Needs attention', '1', 'Missing a cost or supplier')], filters: F, search: 'Search 42 items', cols: ['Item','Stock','Par','Cost/unit','Supplier','Storage','Status'], rows: ITEMS.filter(keep).map((r, i) => R([r[0], r[0] === ITEMS[0][0] ? (20 + s.stockAdj) + ' each' : r[1], r[2], r[3], r[4], r[5], r[6]], { open: this.H(() => this.setState(this.itemPatch(r))), hasAct: true, actLabel: 'Adjust', act: this.H(() => this.setState(Object.assign(this.itemPatch(r), { adjusting: true }))) })), slices: [Object.assign(S('Last stocktake · ' + (s.done.count ? 'today' : '7 Dec'), 'History', [[s.done.count ? '£36.64 less than expected' : '£120.61 less than expected', s.done.count ? '0.4% of sales' : '1.2% of sales'], ['Biggest gap', 'Camden Hells (30L keg) · £92.66']], () => this.setState(this.stocktakeDrawer(!!s.done.count))), { goLabel: 'See variance' })] });
+      }
+      if (tab === 'Waste') return C('list', { tiles: [T('This week', '£38.40', '9 entries'), T('Waiting approval', s.done.w1 ? '0' : '1'), T('Top reason', 'Spoiled', '62%')], filters: ['All', 'Waiting', 'Spoiled', 'Dropped', 'Out of date'], search: 'Search waste', groups: [G('Today', [I('4 Brioche Burger Buns', 'Spoiled · Sam Carter', { time: '10:42', meta: '£2.20' })]), G('This week', [I('Maris Piper Potatoes · 3.25 kg', 'Spoiled · Kieran Walsh', { time: '8 Dec', meta: '£2.02', pill: s.done.w1 ? 'Approved' : 'Waiting', acts: s.done.w1 ? [] : [Ac('Approve', () => this.approve(['w1']), true)] }), I('TEST – Tomato Bruschetta · 2 portions', 'Dropped · Sam Carter', { time: '7 Dec', meta: '£1.73', pill: 'Approved' }), I('Basil · 2 bunches', 'Out of date · Daniel Okafor', { time: '7 Dec', meta: '£2.40', pill: 'Approved' })])] });
+      const stk = this.H(() => this.setState(this.stocktakeDrawer(false))), stkToday = this.H(() => this.setState(this.stocktakeDrawer(true)));
+      if (filt === 2) return C('list', { filters: ['All', 'Bills', 'Stocktakes', 'Waste', 'Sales', 'Adjustments'], search: 'Search history', groups: [G('Stocktakes', [I('Stocktake · ' + (s.done.count ? 'today' : '7 Dec 2026'), s.done.count ? '9 of 42 counted' : '42 of 42 counted · Daniel Okafor', { meta: s.done.count ? '£36.64 less' : '£120.61 less', open: s.done.count ? stkToday : stk }), I('Stocktake · 30 Nov 2026', '42 of 42 counted · Daniel Okafor', { meta: '£64.10 less' })])] });
+      return C('list', { filters: ['All', 'Bills', 'Stocktakes', 'Waste', 'Sales', 'Adjustments'], search: 'Search history', groups: [G('Today', [I('Brioche Burger Buns', 'Waste logged · Sam Carter', { time: '10:42', meta: '−4 each' }), I('Coca-Cola 330ml', 'Sold · till sync', { time: '10:15', meta: '−18 each' })]), G('8 Dec', [I('Maris Piper Potatoes', 'Waste approved', { meta: '−3.25 kg' })]), G('7 Dec', [I('Vine Tomatoes', 'Bill TEST-001 approved', { meta: '+5 kg' }), I('Stocktake · 42 items', 'Daniel Okafor', { meta: '£120.61 less', open: stk })])].concat(p.owner ? [G('Nightly snapshots', [I('Snapshot · 14 Dec, 03:00', 'All 42 items', { acts: [Ac('Restore', () => this.setState({ modal: { title: 'Restore stock to 14 Dec, 03:00?', body: 'Every item goes back to its stock at that time. Movements since then stay in History.', ok: this.H(() => { this.closeAll(); this.toast('Stock restored to 14 Dec, 03:00', { undo: true }); }), okLabel: 'Restore' } }))] })])] : []) });
+    }
+    if (v === 'buying') {
+      if (tab === 'Purchase orders' || tab === 'Orders') return C('list', { tiles: [T('Below par', '6 items', '2 suppliers'), T('Arriving today', s.done.recv ? '0' : '1', 'Matthew Clark'), T('Standing orders', '2', 'Weekly')], filters: ['All', 'To order', 'Arriving', 'Received'], search: 'Search orders', groups: [G('To order', [I('Rye & Crumb Bakery', '2 items below par · Brioche Burger Buns, Sourdough Loaf', { meta: 'Cut-off today 14:00', acts: [Ac('Order sheet', () => this.go('ordersheet'), true)] }), I('Matthew Clark', '3 items below par · Camden Hells, Coca-Cola, House Red', { meta: 'Cut-off today 16:00', acts: [Ac('Order sheet', () => this.go('ordersheet'))] })]), G('Arriving', [I('PO-2026-0002 · Matthew Clark', '8 lines · today AM · bill comes with it', { pill: s.done.recv ? 'Received' : 'Today', acts: s.done.recv ? [] : [Ac('Receive', () => this.openReceive(), true)] }), I('PO-2026-0003 · Bidfood', 'Espresso beans, cheddar · tomorrow', { pill: 'Sent', open: this.simpleDrawer('Order', 'PO-2026-0003 · Bidfood', [['Sent', '14 Dec by Daniel Okafor'], ['Arriving', 'Wed 16 Dec, AM'], ['Total', '£[TOTAL]']], [['Lines', [{ text: 'Espresso Beans (Union Revelation)', meta: '2 kg' }, { text: 'Cheddar (mature)', meta: '2 kg' }]], ['Delivery', [{ text: 'Not arrived yet', actLabel: 'Receive early', fn: () => this.setState(this.receivePatch()) }]]], [{ label: 'Cancel order', fn: this.H(() => this.setState({ drawer: null, modal: { title: 'Cancel PO-2026-0003?', body: 'Bidfood will be emailed that the order is cancelled.', ok: this.H(() => { this.closeAll(); this.toast('Order cancelled'); }), okLabel: 'Cancel order' } })) }]) }), I('Greenfield Fresh Produce · standing order', '5 lines · tomorrow', { pill: 'Standing' })]), G('Standing orders', [I('Rye & Crumb Bakery · every Tue and Fri', '24 Brioche Burger Buns, 6 Sourdough Loaves', { acts: [Ac('Edit', () => this.dr('Order', 'Standing order', { inputs: [['Supplier', 'Rye & Crumb Bakery'], ['Repeats', 'Every Tue and Fri'], ['Send', '24 hours before delivery'], ['Lines', '24 Brioche Burger Buns, 6 Sourdough Loaves']], buttons: [{ label: 'Pause', fn: this.H(() => { this.closeAll(); this.toast('Standing order paused', { undo: true }); }) }, { label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Saved'); }) }] }))] }), I('Greenfield Fresh Produce · every Mon', 'Vine Tomatoes, Basil, salad', { acts: [Ac('Edit', () => this.dr('Order', 'Standing order', { inputs: [['Supplier', 'Rye & Crumb Bakery'], ['Repeats', 'Every Tue and Fri'], ['Send', '24 hours before delivery'], ['Lines', '24 Brioche Burger Buns, 6 Sourdough Loaves']], buttons: [{ label: 'Pause', fn: this.H(() => { this.closeAll(); this.toast('Standing order paused', { undo: true }); }) }, { label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Saved'); }) }] }))] })]), G('Received', [I('PO-2026-0001 · Fenton & Sons Butchers', 'Chicken thighs, bacon · bill TEST-002 approved', { meta: '7 Dec', pill: 'Received' })])], slices: this.has('bills') ? [S('Spend this month', 'Finance', [['All suppliers', '£2,140'], ['Bills waiting approval', s.done.b1 ? '£0' : '£412']], () => this.go('finance', 'Spend'))] : [] });
+      return C('cards', { search: 'Search suppliers', groups: [G('', [['Greenfield Fresh Produce', 'Mon, Wed, Fri', '£612'], ['Fenton & Sons Butchers', 'Tue, Thu', '£540'], ['Rye & Crumb Bakery', 'Tue, Fri', '£318'], ['Matthew Clark', 'Tue', '£420'], ['Bidfood', 'Wed', '£250']].map(([n, days, spend]) => I(n, 'Delivers ' + days + ' · cut-off 14:00 the day before', { meta: (this.has('bills') ? 'Spend this month ' + spend + ' (from Finance)' : ''), open: this.simpleDrawer('Supplier', n, [['Contact', '[CONTACT]'], ['Delivers', days], ['Cut-off', '14:00 the day before'], ['Account number', '[ACCOUNT]']], [['Recent orders', [{ text: 'PO-2026-0001', meta: '7 Dec' }]], ['Bills · from Finance', [{ text: 'TEST-002', meta: '£53.87 · approved' }]]], [{ label: 'New order', pri: true, fn: this.H(() => this.go('ordersheet')) }]), acts: [Ac('New order', () => this.go('ordersheet'))] })))] });
+    }
+    if (v === 'ordersheet') return C('order', { footNote: 'Suggestions order up to par, rounded to how the supplier sells it. Nothing is sent until you choose Send.' });
+    if (v === 'menu') {
+      const dish = (n, c, pr, cost, m, sold) => R(this.has('sales') ? [n, c, pr, cost, m, sold] : [n, c, pr, cost, m], { open: this.H(() => this.setState({ view: 'dish', tab: 0, dishNew: false, aiIng: true })) });
+      if (tab === 'Menu items') return C('table', { tiles: [T('Menu items', '48'), T('Average margin', '71%'), T('No recipe yet', '5', 'Cost can’t be worked out')], filters: ['All', 'Starters', 'Mains', 'Burgers', 'Sides', 'Drinks', 'No recipe'], search: 'Search menu items', cols: this.has('sales') ? ['Item','Category','Price','Cost','Margin','Sold this week'] : ['Item','Category','Price','Cost','Margin'], rows: [dish('10oz Ribeye','Mains','£32.00','£13.15','50.7%','41'), dish('Bacon Double Cheese','Burgers','£17.00','£5.23','63.1%','88'), dish('Classic Cheeseburger','Burgers','£14.00','£4.10','70.7%','112'), dish('Burrata & Tomatoes','Starters','£9.00','£0.76','89.9%','36'), dish('TEST – Tomato Bruschetta','Starters','£7.50','£0.86','86.2%','29'), dish('Avocado Side Salad','Sides','£4.50','£0.97','74.0%','22'), dish('Skin-on Fries','Sides','£4.00','£0.48','88.0%','140'), dish('Camden Hells (pint)','Drinks','£6.20','£1.40','77.4%','210')], slices: this.has('sales') ? [S('Best sellers this week', 'Orders', [['Camden Hells (pint)', '210 sold'], ['Skin-on Fries', '140 sold'], ['Classic Cheeseburger', '112 sold']], () => this.go('orders'))] : [] });
+      return C('list', { tiles: [T('Till products', '51', 'From Square'), T('Not linked', '3', 'Sales won’t reduce stock')], groups: [G('Not linked', ['Burger special (Fri)', 'Kids fries', 'Corkage'].map((n) => I(n, 'From Square', { acts: [Ac('Link to a menu item', () => this.setState({ modal: { title: 'Link “' + n + '”', inputs: [['Menu item', ''], ['Portion', '1']], ok: this.H(() => { this.closeAll(); this.toast('Linked'); }), okLabel: 'Link' } }), true)] }))), G('Linked', [I('Ribeye 10oz', '10oz Ribeye'), I('Bacon Dbl Cheese', 'Bacon Double Cheese'), I('Fries', 'Skin-on Fries')])] });
+    }
+    if (v === 'recipes') {
+      const rec = (n, used, yld, cpp, ch) => R([n, used, yld, cpp, ch], { open: this.H(() => this.setState({ view: 'dish', tab: 1, dishNew: false, aiIng: true })) });
+      if (tab === 'Recipes') return C('table', { tiles: [T('Recipes', '43'), T('Cost changed this week', '3', 'From new bills'), T('Missing a cost', '1')], filters: ['All', 'Menu item recipes', 'Prep recipes', 'Cost changed'], search: 'Search recipes', cols: ['Recipe','Used in','Yield','Cost a portion','Last changed'], rows: [rec('10oz Ribeye', '1 menu item', '1 portion', '£13.15', '2 Dec'), rec('Bacon Double Cheese', '1 menu item', '1 portion', '£5.23', '9 Dec'), rec('House tomato sauce', '6 recipes (prep)', '5 L', '£0.42 / 100 ml', '15 Dec'), rec('Burger patties', '3 recipes (prep)', '20 patties', '£0.96', '9 Dec'), rec('TEST – Tomato Bruschetta', '1 menu item', '1 portion', '£0.86', '15 Dec')], slices: this.has('sales') ? [S('Cost changes to review', 'Finance', [['Vine Tomatoes £3.38 → £2.73 a kg', '3 recipes cheaper']], () => this.go('finance', 'Food cost'))] : [] });
+      return C('cards', { tiles: [T('Prep recipes', '4'), T('Batches today', String(s.batches + 2))], groups: [G('Today', [I('House tomato sauce', '5 L batch · used in 6 recipes', { meta: 'Logged today: ' + s.batches + ' of 3', acts: [Ac('+1 batch', () => { this.setState({ batches: s.batches + 1 }); this.toast('Batch logged: House tomato sauce · stock updated', { undo: true }); }, true)] }), I('Burger patties', 'Trays of 20 · uses Beef Mince 20%', { meta: 'Logged today: 2 of 4', acts: [Ac('+1 batch', () => this.toast('Batch logged: Burger patties · stock updated', { undo: true }), true)] }), I('Pickled red onions', '2 kg tub', { meta: 'Next due Thu', acts: [Ac('+1 batch', () => this.toast('Batch logged', { undo: true }))] }), I('Garlic butter', '1 kg', { meta: 'Next due Fri', acts: [Ac('+1 batch', () => this.toast('Batch logged', { undo: true }))] })])] });
+    }
+    if (v === 'bookings') {
+      if (true) return C('list', { tiles: [T('Today', (s.done.booking ? 4 : 3) + ' bookings', (s.done.booking ? 11 : 9) + ' covers'), T('This week', '24 bookings', '86 covers'), T('No-shows this month', '2')], filters: ['Today', 'Tomorrow', 'This week'], search: 'Search guests', groups: [G('Today, Tue 15 Dec', [I('[GUEST NAME]', '4 guests · booking page', { time: '12:30', pill: 'Confirmed' }), I('[GUEST NAME]', '3 guests · phone', { time: '18:00', pill: 'Confirmed' })].concat(s.done.booking ? [I('[GUEST NAME]', '2 guests · phone booking', { time: '19:00', pill: 'New' })] : []).concat([I('TEST – Guest Booking', '2 guests · booking page · birthday', { time: '20:00', pill: 'Confirmed', open: this.simpleDrawer('Booking', 'TEST – Guest Booking', [['When', 'Tue 15 Dec, 20:00'], ['Guests', '2'], ['Code', 'DACY-66793ZU5'], ['Notes', 'Birthday · nut allergy']], [['Past visits', [{ text: '3 visits', meta: 'Last 12 Nov' }]]], [{ label: 'Cancel booking', fn: this.H(() => this.setState({ drawer: null, modal: { title: 'Cancel this booking?', body: 'The guest gets an email saying it’s cancelled.', ok: this.H(() => { this.closeAll(); this.toast('Booking cancelled', { undo: true }); }), okLabel: 'Cancel booking' } })) }, { label: 'Edit', pri: true, fn: this.H(() => this.toast('Editing opens in this drawer')) }]) })])), G('Tomorrow', [I('[GUEST NAME]', '6 guests · large party enquiry', { time: '19:30', pill: 'Needs reply', acts: [Ac('Reply', () => this.toast('Reply sent'))] })])], slices: this.has('sales') ? [S('Covers and spend', 'Analytics', [['Average spend a head', '£34.20'], ['Covers this week vs last', '+12%']], () => this.go('reports', 'Sales'))] : [] });
+      return C('form', { groups: [G('Booking page', [I('Page link', '[BOOKING PAGE LINK]'), I('Venue address shown to guests', '[VENUE ADDRESS]'), I('Embed on your website', '[EMBED CODE]')]), G('Capacity', [I('Tables', '18'), I('Largest party online', '8'), I('Larger parties', 'Send an enquiry')]), G('Times', [I('Lunch', '12:00–15:00'), I('Dinner', '17:30–22:00'), I('Slot length', '15 minutes')])], save });
+    }
+    if (v === 'feedback') {
+      if (true) return C('list', { tiles: [T('Average score', '4.6 of 5', '18 replies this month'), T('Would come back', '94%'), T('Needs a reply', '1')], filters: ['All', 'Needs a reply', '5 stars', '3 stars or less'], search: 'Search feedback', groups: [G('Needs a reply', [I('2 of 5 · “Waited 25 minutes for mains”', 'Table of 4 · Sat 12 Dec · booking page', { pill: 'Needs reply', open: this.simpleDrawer('Feedback', '2 of 5 · Sat 12 Dec', [['Guest', '[GUEST NAME]'], ['Booking', 'Sat 12 Dec, 19:30 · 4 guests'], ['Said', 'Waited 25 minutes for mains. Food was good.']], [['On that night · from Rota', [{ text: '2 servers, 2 cooks on', meta: '1 short of plan' }]]], [{ label: 'Reply', pri: true, fn: this.H(() => this.setState({ drawer: null, modal: { title: 'Reply to [GUEST NAME]', inputs: [['Message', 'Thank you for telling us…']], ok: this.H(() => { this.closeAll(); this.toast('Reply sent'); }), okLabel: 'Send reply' } })) }]), acts: [Ac('Reply', () => this.toast('Reply opens in a modal'), true)] })]), G('This week', [I('5 of 5 · “Lovely staff, great burger”', 'Table of 2 · Fri 11 Dec', { pill: '5' }), I('5 of 5 · “Best ribeye in Islington”', 'Table of 2 · Thu 10 Dec', { pill: '5' }), I('4 of 5 · “Bit loud”', 'Table of 6 · Wed 9 Dec', { pill: '4' })])] });
+      return C('form', { groups: [G('Survey', [I('Send after the visit', '2 hours'), I('Questions', '3: score, would you come back, comments'), I('Send to', 'Guests who booked online')])], save });
+    }
+    if (v === 'team') {
+      if (tab === 'People') { const F = ['All', 'Kitchen', 'Front of house', 'Bar', 'Needs attention']; return C('table', { tiles: [T('People', '18'), T('No login yet', '3'), T('Needs attention', '2', 'Documents or training')], filters: F, search: 'Search people', cols: ['Name','Works as','Access','Login','Needs attention'], rows: PEOPLE.filter((r) => filt !== 4 || r[4] !== '—').map((r) => R(r, { open: this.H(() => this.setState(this.personPatch(r[0]))) })) }); }
+      return C('table', { tiles: [T('Up to date', '14 people'), T('Due in 30 days', '2'), T('Overdue', '1')], filters: ['All', 'Due soon', 'Overdue'], cols: ['Person','Course','Status','Due'], rows: [R(['Daniel Okafor','Allergen awareness','Due soon','2 Jan 2027'], { open: this.H(() => this.setState(this.personPatch('Daniel Okafor'))) }), R(['Aisha Rahman','Food hygiene level 2','Not started','31 Dec 2026'], { open: this.H(() => this.setState(this.personPatch('Aisha Rahman'))) }), R(['Mia Thompson','Licensing (bar)','Overdue','1 Dec 2026']), R(['Grace Adeyemi','Food hygiene level 2','Done','Valid to Mar 2027']), R(['Ethan Clarke','Licensing (bar)','Done','Valid to Jun 2027'])], slices: [S('Training gaps on inspection', 'Compliance', [['People missing a required course', '2']], () => this.go('compliance', 'Reports'))] });
+    }
+    if (v === 'rota') {
+      if (tab === 'Timesheets') {
+        const rows = WORKED.map(([k, n, plan, worked, diff]) => R([n, plan, worked, diff, s.done.h1 || s.done['h_' + k] ? 'Approved' : 'Waiting'], { hasCheck: true, selected: !!s.sel['h_' + k], toggle: this.H(() => this.setState((st) => ({ sel: Object.assign({}, st.sel, { ['h_' + k]: !st.sel['h_' + k] }) }))), open: this.H(() => this.setState(this.personPatch(n))) }));
+        const chosen = WORKED.map((w) => 'h_' + w[0]).filter((k) => s.sel[k]);
+        return C('table', { tiles: [T('Planned', '63.5 h'), T('Worked', '65.3 h', 'From clock-ins'), T('Waiting approval', s.done.h1 ? '0' : '7')], cols: ['Person','Planned','Worked','Difference','Status'], rows, hasBulk: true, bulkLabel: chosen.length ? 'Approve ' + chosen.length + ' selected' : 'Approve all', bulk: this.H(() => this.approve(chosen.length ? chosen : ['h1'])), selectAll: this.H(() => this.setState((st) => ({ sel: Object.assign({}, st.sel, Object.fromEntries(WORKED.map((w) => ['h_' + w[0], true]))) }))), footNote: 'Approved hours go to Finance › Payroll.', slices: this.has('staff') ? [Object.assign(S('Payroll this period', 'Finance', [['Approved hours', s.done.h1 ? '65.3 h' : '0.0 h of 65.3 h'], ['Gross', '£2,918.69'], ['Sent to payroll', s.done.pay ? 'Today' : 'Not yet']], () => this.go('finance', 'Payroll')), { goLabel: 'Open Payroll' })] : [] });
+      }
+      return C('list', { groups: [G('Waiting for you', s.done.l1 ? [] : [I('Grace Adeyemi · Holiday', 'Thu 17 Dec · 1 day · no shifts affected', { pill: 'Pending', acts: [Ac('Decline', () => this.toast('Leave declined · Grace told', { undo: true })), Ac('Approve', () => this.approve(['l1']), true)] })], 'Nothing waiting.'), G('Coming up', [I('Chloe Bennett · Holiday', '28 Dec – 2 Jan', { pill: 'Approved' }), I('Joseph Mensah · Sick', 'Fri 11 Dec', { pill: 'Recorded' })]), G('Availability', [I('Aisha Rahman', 'Not Mondays', { meta: 'Shown grey on the schedule' }), I('Ethan Clarke', 'Evenings only on Mondays'), I('Luca Bianchi', 'Not Tuesdays')])] });
+    }
+    if (v === 'checks') {
+      if (true) return C('cards', { tiles: [T('Done today', s.done.check ? '3 of 4' : '2 of 4'), T('Out of range', '0', 'This week: 1')], groups: [G('Opening', [I('Opening checks', 'Done at 09:52 by Grace Adeyemi', { pill: 'Done' }), I('Delivery temperatures', 'Done at 10:20 by Daniel Okafor', { pill: 'Done' })]), G('Mid-shift', [I('Morning fridge & freezer temperatures', '4 readings · due by 11:30', { pill: s.done.check ? 'Done' : 'Due', acts: s.done.check ? [] : [Ac('Start', () => this.setState({ flow: 'check', step: 0, readings: {}, action: null }), true)] })]), G('Closing', [I('Closing checks', 'Due by 23:00 · 12 tasks', { pill: 'Later' })])].concat(p.owner || this.has('checklists') ? [G('Audits', [I('Monthly kitchen audit', 'Last done 30 Nov · 96%', { acts: [Ac('Start audit', () => this.dr('Audit', 'Monthly kitchen audit', { why: 'An audit runs like a checklist: one question at a time, with a photo or note where something fails.', sections: [['Questions', [{ text: 'Raw and cooked food stored apart', actLabel: 'Pass' }, { text: 'Allergen matrix up to date', actLabel: 'Pass' }, { text: 'Hand wash basins stocked', actLabel: 'Pass' }, { text: 'Probe thermometer calibrated this month', actLabel: 'Fail' }]]], buttons: [{ label: 'Save and finish later', fn: this.H(() => { this.closeAll(); this.toast('Audit saved'); }) }, { label: 'Finish audit', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Audit finished · 96% · 1 action'); }) }] }), true)] }), I('Front of house audit', 'Last done 2 Dec · 91%', { acts: [Ac('Start audit', () => this.dr('Audit', 'Monthly kitchen audit', { why: 'An audit runs like a checklist: one question at a time, with a photo or note where something fails.', sections: [['Questions', [{ text: 'Raw and cooked food stored apart', actLabel: 'Pass' }, { text: 'Allergen matrix up to date', actLabel: 'Pass' }, { text: 'Hand wash basins stocked', actLabel: 'Pass' }, { text: 'Probe thermometer calibrated this month', actLabel: 'Fail' }]]], buttons: [{ label: 'Save and finish later', fn: this.H(() => { this.closeAll(); this.toast('Audit saved'); }) }, { label: 'Finish audit', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Audit finished · 96% · 1 action'); }) }] }))] }), I('Allergen audit', 'Last done 15 Nov · 100%', { acts: [Ac('Start audit', () => this.dr('Audit', 'Monthly kitchen audit', { why: 'An audit runs like a checklist: one question at a time, with a photo or note where something fails.', sections: [['Questions', [{ text: 'Raw and cooked food stored apart', actLabel: 'Pass' }, { text: 'Allergen matrix up to date', actLabel: 'Pass' }, { text: 'Hand wash basins stocked', actLabel: 'Pass' }, { text: 'Probe thermometer calibrated this month', actLabel: 'Fail' }]]], buttons: [{ label: 'Save and finish later', fn: this.H(() => { this.closeAll(); this.toast('Audit saved'); }) }, { label: 'Finish audit', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Audit finished · 96% · 1 action'); }) }] }))] })])] : []) });
+      return C('list', { groups: [G('Checklists', [I('Morning fridge & freezer temperatures', 'Mid-shift · kitchen · 4 readings', { open: this.simpleDrawer('Checklist', 'Morning fridge & freezer temperatures', [['When', 'Mid-shift, due by 11:30'], ['Who', 'Kitchen'], ['Readings', '4, with ranges']], [['Tasks', FRIDGES.map((f) => ({ text: f[1], meta: f[2] }))]], [{ label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Checklist saved'); }) }]) }), I('Opening checks', 'Opening · front of house · 8 tasks'), I('Delivery temperatures', 'When a delivery arrives · kitchen'), I('Closing checks', 'Closing · everyone on · 12 tasks')])] });
+    }
+    if (v === 'compliance') {
+      if (tab === 'Documents') return C('list', { tiles: [T('Documents', '24'), T('Expiring in 30 days', '2'), T('Waiting to be signed', '1')], filters: ['All', 'Food safety', 'Allergens', 'Agreements', 'Staff'], search: 'Search documents', groups: [G('Needs attention', [I('Pest control report', 'Food safety · expires 2 Jan 2027', { pill: 'Expiring', acts: [Ac('Upload new', () => this.setState({ modal: this.uploadModal('Pest control report') }), true)] }), I('Franchise agreement 2027', 'Agreements · sent to Sam Carter', { pill: 'To sign', acts: [Ac('Sign', () => this.md('Sign the agreement', { body: 'Franchise agreement 2027 · 14 pages. Read it, then type your name to sign. Both sides get a signed PDF.', inputs: [['Type your full name', ''], ['Job title', 'Owner']], ok: 'Sign the agreement', done: 'Agreement signed · PDF emailed' }))] }), I('Right to work · Aisha Rahman', 'Staff · missing', { pill: 'Missing', acts: [Ac('Upload', () => this.setState({ modal: this.uploadModal('Right to work · Aisha Rahman') }))] })]), G('Business documents', [I('Food hygiene rating certificate', 'Food safety · rating 5 · Mar 2026'), I('Allergen matrix', 'Allergens · updated 9 Dec from recipes'), I('HACCP plan', 'Food safety · reviewed Oct 2026'), I('Gas safety certificate', 'Food safety · valid to Aug 2027')]), G('Staff documents', [I('Employment contracts', 'Staff · 18 signed · each person’s page shows theirs', { open: this.H(() => this.setState(this.personPatch('Aisha Rahman'))) }), I('Right to work', '17 of 18 checked')])] });
+      return C('report', { tiles: [T('Checks on time', '97%', 'Last 30 days'), T('Missed', '1', 'Closing checks, 14 Dec'), T('Out of range', '1', 'Fish fridge, 6 °C')], charts: ['Checks on time over 30 days [chart]'], groups: [G('Audit results · from Checklists', [I('Monthly kitchen audit', '30 Nov · 1 action: calibrate the probe', { meta: '96%' }), I('Front of house audit', '2 Dec', { meta: '91%' }), I('Allergen audit', '15 Nov', { meta: '100%' })]), G('Missed or out of range · from Checklists', [I('Closing checks', '14 Dec · not done', { meta: 'Missed' }), I('Fish fridge read 6 °C', '15 Dec · moved fish to walk-in', { meta: 'Action recorded' })])], slices: this.has('staff') ? [S('Training due', 'Team', [['Mia Thompson · Licensing', 'Overdue'], ['Daniel Okafor · Allergens', 'Due 2 Jan']], () => this.go('team', 'Training'))] : [] });
+    }
+    if (v === 'orders') return C('table', { tiles: [T('Today so far', '£1,284', '42 orders'), T('This week', '£18,420'), T('Delivery apps', '18%', 'of sales')], filters: ['All', 'Dine in', 'Takeaway', 'Uber Eats', 'Deliveroo'], search: 'Search orders', cols: ['Time','Order','Channel','Items','Total'], rows: [R(['12:41','#2291','Dine in','4','£48.50']), R(['12:38','#2290','Uber Eats','2','£31.20']), R(['12:30','#2289','Dine in','6','£92.00']), R(['12:22','#2288','Takeaway','1','£14.00']), R(['12:15','#2287','Deliveroo','3','£38.40'])].map((r) => Object.assign(r, { open: this.simpleDrawer('Order', 'Order ' + r.cells[1], [['Time', r.cells[0]], ['Channel', r.cells[2]], ['Total', r.cells[4]]], [['Items', [{ text: 'Classic Cheeseburger', meta: '£14.00' }, { text: 'Skin-on Fries', meta: '£4.00' }]], ['Stock used · from Stock', [{ text: 'Brioche Burger Buns', meta: '−1' }, { text: 'Burger patties', meta: '−1' }]]]) })) });
+    if (v === 'finance') {
+      if (tab === 'Overview') return C('report', { tiles: [T('Sales this week', '£18,420', '+6% on last week'), T('Food cost', '29.4%', 'Target 30%'), T('Labour', '27.8%', 'Target 28%'), T('To approve', s.done.b1 ? '£0' : '£412', 'Bills')], charts: ['Sales by week [chart]', 'Where the money goes this month [chart]'] });
+      if (tab === 'Bills' && filt === 3) return C('list', { tiles: [T('Owed', '£1,870'), T('Overdue', '£240', '1 bill'), T('Due this week', '£980', '3 bills')], filters: ['All', 'To approve', 'Drafts', 'Owed', 'Credits'], groups: [G('Overdue', [I('Bidfood · B-8812', 'Due 30 Nov', { meta: '£240.00', pill: '15 days', acts: [Ac('Mark as paid', () => this.toast('Marked as paid', { undo: true }), true)] })]), G('Due in 0–30 days', [I('Greenfield Fresh Produce · TEST-001', 'Due 18 Dec', { meta: '£12.00', acts: [Ac('Mark as paid', () => this.toast('Marked as paid', { undo: true }))] }), I('Matthew Clark · MC-2201', 'Due 21 Dec', { meta: '£968.00', acts: [Ac('Mark as paid', () => this.toast('Marked as paid', { undo: true }))] })]), G('Due in 31–60 days', [I('Fenton & Sons Butchers · F-551', 'Due 20 Jan', { meta: '£650.00' })])] });
+      if (tab === 'Bills' && filt === 4) return C('list', { tiles: [T('Open credits', '£24.00', '1')], filters: ['All', 'To approve', 'Drafts', 'Owed', 'Credits'], groups: [G('Credit notes', [I('Greenfield Fresh Produce · CN-104', '2 kg Vine Tomatoes returned, damaged', { meta: '£24.00', pill: 'Open', acts: [Ac('Use on next bill', () => this.toast('Credit will come off the next Greenfield bill'), true)] }), I('Bidfood · CN-099', 'Short delivery, 1 case', { meta: '£18.40', pill: 'Used' })])] });
+      if (tab === 'Bills') return C('list', { tiles: [T('To approve', s.done.b1 ? '0' : '1', s.done.b1 ? '' : '£412'), T('Owed to suppliers', '£1,870', '3 due this week'), T('Credits', '£24.00', '1 open')], filters: ['All', 'To approve', 'Drafts', 'Owed', 'Credits'], search: 'Search bills', groups: [G('Needs approval', s.done.b1 ? [] : [I('Rye & Crumb Bakery · [BILL NO.]', 'Matched to an order · price check passed', { meta: '£412.00', open: this.H(() => this.openBill(false)), acts: [Ac('Approve', () => this.approve(['b1']), true)] })], 'Nothing to approve.'), G('Drafts', [I('Bidfood · scanned photo', 'Needs a supplier and 2 lines checked', { open: this.H(() => this.openBill(false)) })]), G('Done', [I('Greenfield Fresh Produce · TEST-001', '7 Dec · 5 kg Vine Tomatoes', { meta: '£12.00', pill: 'Approved', open: this.H(() => this.openBill(true)) }), I('Fenton & Sons Butchers · TEST-002', '7 Dec · matched to PO-2026-0001', { meta: '£53.87', pill: 'Paid' })])], footNote: 'Suppliers can email bills to [EMAIL-IN ADDRESS].' });
+      if (tab === 'Spend') return C('report', { tiles: [T('This month', '£2,140', '14 bills'), T('Biggest supplier', 'Greenfield', '£612'), T('vs last month', '−4%')], charts: ['Spend by supplier [chart]', 'Spend over time [chart]'], groups: [G('By supplier', [I('Greenfield Fresh Produce', '5 bills', { meta: '£612' }), I('Fenton & Sons Butchers', '3 bills', { meta: '£540' }), I('Matthew Clark', '2 bills', { meta: '£420' }), I('Rye & Crumb Bakery', '3 bills', { meta: '£318' }), I('Bidfood', '1 bill', { meta: '£250' })])] });
+      if (tab === 'Payroll') return C('table', { tiles: [T('Paid hours', '194.6 h'), T('Not approved', s.done.h1 ? '0.0 h' : '65.3 h', 'In Rota › Timesheets'), T('Gross', '£2,918.69'), T('Staff paid', '18')], cols: ['Person','Hours','Rate','Gross','Status'], rows: [R(['Chloe Bennett','31.9 h','£16.00/hr','£510.40','Approved']), R(['Daniel Okafor','38.5 h','£17.50/hr','£673.75','Approved']), R(['Grace Adeyemi','24.0 h','£12.21/hr','£293.04','Approved']), R(['Joseph Mensah','5.9 h','£13.00/hr','£76.27','Approved']), R(['Luca Bianchi','6.3 h','£13.00/hr','£82.12','Waiting'])].map((r) => Object.assign(r, { open: this.H(() => this.setState(this.personPatch(r.cells[0]))) })) });
+      if (tab === 'Food cost') return C('report', { tiles: [T('Food cost', '29.4%', 'This week · target 30%'), T('Changes to review', s.done.c1 ? '0' : '1')], charts: ['Food cost % over time [chart]'], groups: [G('Changes to review', s.done.c1 ? [] : [I('Vine Tomatoes £3.38 → £2.73 a kg', 'From bill TEST-001 · affects 3 recipes', { acts: [Ac('Reject', () => this.toast('Change rejected', { undo: true })), Ac('Accept', () => this.approve(['c1']), true)] })], 'Nothing to review.'), G('Highest cost menu items', [I('10oz Ribeye', 'Cost £13.15 · price £32.00', { meta: '41.1%' }), I('Bacon Double Cheese', 'Cost £5.23 · price £17.00', { meta: '30.8%' })])] });
+      return C('report', { tiles: [T('Sales', '£74,200', 'This month'), T('Gross profit', '£52,380', '70.6%'), T('Net profit', '£9,140', '12.3%')], charts: ['Profit and loss by month [chart]'], groups: [G('Fixed costs', [I('Rent', 'Monthly', { meta: '£6,500' }), I('Utilities', 'Monthly', { meta: '£1,240' }), I('Royalty · Ember & Oak brand', '6% of in-store sales · none on delivery · at least £500 a month', { meta: '£3,120', open: this.H(() => this.dr('Fixed cost', 'Royalty terms', { inputs: [['Rate', '6% of net revenue'], ['Charged on', 'In-store sales only'], ['Delivery rate', '0%'], ['Minimum a month', '£500'], ['Rate bands', 'Up to £30,000: 6% · above: 4%']] })) }), I('Marketing fund', '2% of all sales', { meta: '£1,484' })], 'No fixed costs yet.'), G('VAT', [I('VAT return · Oct–Dec 2026', 'Due 7 Feb 2027', { acts: [Ac('Prepare', () => this.setState({ modal: { title: 'Prepare VAT return?', body: 'Dacy fills it from sales and bills for Oct–Dec. You check it before it’s sent.', ok: this.H(() => { this.closeAll(); this.toast('VAT return ready to check'); }), okLabel: 'Prepare' } }), true)] })])] });
+    }
+    if (v === 'reports') {
+      const tiles = { Overview: [T('Sales', '£18,420', '+6%'), T('Covers', '612', '+9%'), T('Avg spend a head', '£34.20'), T('Food cost', '29.4%')], Sales: [T('This week', '£18,420'), T('Covers', '612', '64% booked online'), T('Best day', 'Saturday', '£4,210'), T('Delivery apps', '18%')], Menu: [T('Best seller', 'Camden Hells'), T('Best margin', 'Burrata & Tomatoes', '89.9%'), T('Slowest', 'Avocado Side Salad')], Labour: [T('Labour', '27.8%', 'of sales'), T('Hours', '412 h')], Waste: [T('This week', '£38.40'), T('Top reason', 'Spoiled')], Bookings: [T('Covers', '612'), T('No-shows', '2'), T('Online', '64%')], Stock: [T('Stock value', '£4,812'), T('Variance', '1.2%', 'of sales'), T('Waste', '£38.40', 'this week · top reason Spoiled')], Forecast: [T('Next week', '£19,100', 'Forecast sales'), T('Busiest day', 'Friday', '+40 covers')] };
+      return C('report', { tiles: tiles[tab] || [], filters: ['This week', 'Last week', 'This month', 'Custom'], charts: tab === 'Stock' ? ['Variance as % of sales, last 8 stocktakes [chart]', 'Waste by reason [chart]'] : tab === 'Sales' ? ['Sales over time [chart]', 'Covers by week [chart]'] : [tab + ' over time [chart]', tab + ' breakdown [chart]'], groups: tab === 'Overview' ? [G('Benchmarks · similar UK restaurants', [I('Food cost', 'You 29.4% · typical 28–32%', { meta: 'In range' }), I('Labour', 'You 27.8% · typical 25–30%', { meta: 'In range' }), I('Waste', 'You 0.9% of sales · typical 1–2%', { meta: 'Better' })])] : [] });
+    }
+    if (v === 'settings') {
+      if (tab === 'Integrations') return C('cards', { groups: [G('Tills', ['Square','Toast','Clover','Epos Now','SumUp'].map((n, i) => I(n, i === 0 ? 'Connected · synced 4 min ago' : 'Not connected', { pill: i === 0 ? 'Connected' : '', acts: [Ac(i === 0 ? 'Manage' : 'Connect', () => i === 0 ? this.dr('Integration', 'Square', { fields: [['Status', 'Connected'], ['Last sync', '4 min ago · every 5–10 min'], ['Products', '51 · 3 not linked']], sections: [['Sync details', [{ text: '15 Dec 12:41', sub: '42 orders, 0 errors' }, { text: '15 Dec 12:31', sub: '38 orders, 0 errors' }]], ['Mapping', [{ text: '3 till products not linked to a menu item', actLabel: 'Review', fn: () => this.go('menu', 'Till products') }]]], buttons: [{ label: 'Disconnect', fn: this.H(() => this.md('Disconnect Square?', { body: 'Sales stop arriving and stock stops going down with sales.', ok: 'Disconnect', done: 'Square disconnected' })) }, { label: 'Sync now', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Synced · 2 new orders'); }) }] }) : this.setState({ flow: 'till', step: 0 }))] }))), G('Delivery apps', ['Uber Eats','Deliveroo','Just Eat'].map((n, i) => I(n, i < 2 ? 'Connected' : 'Coming soon', { acts: i < 2 ? [Ac('Manage', () => this.dr('Integration', n, { fields: [['Status', 'Connected'], ['Store', 'Ember & Oak Islington'], ['Orders today', i ? '6' : '9']], sections: [['Menu on ' + n, [{ text: '48 items', sub: '2 not linked to a menu item', actLabel: 'Review', fn: () => this.go('menu', 'Till products') }]]], buttons: [{ label: 'Sync now', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Synced'); }) }] }))] : [] })))] });
+      if (tab === 'Sites') return C('list', { groups: [G('', [I('Ember & Oak Islington', 'Clock-in area: 100 m around the venue', { open: this.simpleDrawer('Site', 'Ember & Oak Islington', [['Address', '[ADDRESS]'], ['Clock-in area', '100 m'], ['Opening hours', '12:00–23:00']], null, [{ label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Saved'); }) }]) })].concat(p.group ? [I('[Second site]', 'Clock-in area: 100 m')] : []))] });
+      if (tab === 'Team') return C('form', { groups: [G('Positions', [I('Kitchen', 'Head Chef, Sous Chef, Line Cook, Kitchen Porter'), I('Front of house', 'Supervisor, Server, Host'), I('Bar', 'Bartender')]), G('Attendance', [I('Clock-in grace', '5 minutes'), I('Round worked time to', '15 minutes'), I('Breaks', 'Unpaid, 30 min after 6 h')]), G('Bank holidays', [I('Region', 'England and Wales'), I('Pay rate on bank holidays', '1.5×')])], save });
+      if (tab === 'Plan and billing') return C('form', { tiles: [T('Plan', 'Pro', '£[PRICE] a month'), T('Next payment', '1 Jan 2027')], groups: [G('Billing', [I('Billing email', '[EMAIL]'), I('Card', '•••• [LAST 4]', { acts: [Ac('Change card', () => this.toast('Card details open on Stripe’s own page'))] }), I('Invoices', '12 invoices', { acts: [Ac('Download', () => this.toast('Invoices downloaded'))] })]), G('Not on your plan', [I('Bookings', 'Online booking page and calendar', { acts: [Ac('Upgrade to Premium', () => this.md('Upgrade to Premium?', { body: 'Adds Bookings and Analytics forecasts from your next bill. You can change back any time.', ok: 'Upgrade', done: 'Upgraded · Bookings is in your nav now' }), true)] }), I('Analytics forecasts', 'Sales and staffing forecasts')])], save });
+      if (tab === 'Group') return C('list', { groups: [G('Brands', [I('Ember & Oak', '2 sites · brand manager: Sam Carter', { open: this.H(() => this.dr('Brand', 'Ember & Oak', { fields: [['Sites', 'Ember & Oak Islington, [Second site]'], ['Brand manager', 'Sam Carter']], sections: [['Shared with sites', [{ text: 'Menu and recipes', actLabel: 'Push changes' }, { text: 'Suppliers', actLabel: 'Push changes' }, { text: 'Checklists', actLabel: 'Push changes' }]]] })) })]), G('Site documents', [I('Ember & Oak Islington', '12 documents · 1 expiring', { open: this.H(() => this.go('compliance', 'Documents')) }), I('[Second site]', '9 documents · all up to date')])] });
+      return C('form', { groups: [G('Business', [I('Business name', 'Ember & Oak'), I('Week starts', 'Monday'), I('Date format', 'Tue 15 Dec 2026'), I('Time', '24-hour'), I('VAT rate', '20%'), I('Currency', 'GBP £')]), G('Your data', [I('Import and export', 'Stock, menu, recipes, suppliers, fixed costs and staff in and out; sales, bills, waste and bookings out', { acts: [Ac('Open', () => this.dr('Data', 'Import and export', { sections: [['Import or export a list', ['Stock items', 'Menu', 'Recipes', 'Suppliers', 'Fixed costs', 'Staff'].map((n) => ({ text: n, sub: 'Spreadsheet in or out', actLabel: 'Import', fn: () => this.md('Import ' + n.toLowerCase(), { inputs: [['File', 'Choose a spreadsheet']], body: 'You see a preview before anything changes. Nothing is deleted.', ok: 'Preview' }) }))], ['Export records', ['Sales', 'Bills', 'Waste', 'Bookings'].map((n) => ({ text: n, sub: 'Excel, for any period up to 2 years', actLabel: 'Export', fn: () => this.toast(n + ' exported') }))]], buttons: [] }), true)] })])], save });
+    }
+    if (v === 'mywork') {
+      if (tab === 'Shifts') return C('list', { groups: [G('This week', [I('Server', 'Ember & Oak Islington', { time: 'Tue 15', meta: '11:00–17:00' }), I('Server', 'Ember & Oak Islington', { time: 'Wed 16', meta: '11:00–17:00' }), I('Server', 'Ember & Oak Islington', { time: 'Fri 18', meta: '17:00–23:00' })])] });
+      if (tab === 'Hours') return C('report', { tiles: [T('This week', '32.0 h', '4 shifts'), T('Pay this week', '[PAY]')], groups: [G('Week of 14 Dec', [I('Tue 15 Dec', 'Clocked 11:02–17:01', { meta: '6.0 h' })])] });
+      if (tab === 'Leave') return C('list', { groups: [G('Your requests', [I('Holiday · Thu 17 Dec', 'Sent to your manager', { pill: 'Pending', acts: [Ac('Cancel', () => this.toast('Request cancelled', { undo: true }))] })]), G('Availability', [I('Not available', 'Mondays', { acts: [Ac('Change', () => this.md('Your availability', { inputs: [['Usually not available', 'Mondays'], ['Just once', 'Choose dates'], ['Note for your manager', '']], ok: 'Save', done: 'Availability saved · your manager can see it' }))] })])] });
+      if (tab === 'Training') return C('list', { groups: [G('', [I('Food hygiene level 2', 'Valid to Mar 2027', { pill: 'Done' }), I('Allergen awareness', 'Due 2 Jan 2027', { pill: 'Due', acts: [Ac('Start', () => this.dr('Training', 'Allergen awareness', { fields: [['Length', '45 minutes'], ['Due', '2 Jan 2027'], ['Pass mark', '80%']], sections: [['Parts', [{ text: '1. The 14 allergens', sub: 'Video · 10 min', actLabel: 'Start' }, { text: '2. Cross-contact', sub: 'Video · 15 min' }, { text: '3. Quiz', sub: '10 questions' }]]], buttons: [] }))] })])] });
+      return C('list', { groups: [G('', [I('Employment contract', 'Signed 3 Mar 2025', { pill: 'Signed' }), I('Staff handbook 2026', 'Read and sign', { pill: 'To sign', acts: [Ac('Sign', () => this.md('Sign: Staff handbook 2026', { body: 'Read the handbook, then type your name to sign it. Your manager gets a signed copy.', inputs: [['Type your full name', '']], ok: 'Sign', done: 'Signed' }))] })])] });
+    }
+    return C('empty', { empty: 'Nothing here yet.' });
+  }
+  actions() {
+    let v = this.state.view, A = (label, fn, pri) => ({ label, fn: this.H(fn), pri: !!pri, sec: !pri }), me = this.me();
+    if (v === 'home' && me.owner) return [A('Get started · 4 of 5', () => this.dr('Home', 'Get started', { sections: [['Set up Dacy', [{ text: 'Connect your till', sub: 'Done', meta: 'Done' }, { text: 'Add your stock items', sub: 'Done', meta: 'Done' }, { text: 'Add your menu', sub: 'Done', meta: 'Done' }, { text: 'Add recipes', sub: 'Done', meta: 'Done' }, { text: 'Add your team', sub: '3 people have no login yet', actLabel: 'Add someone', fn: () => this.setState(this.invitePatch()) }]]], buttons: [{ label: 'Hide from Home', fn: this.H(() => { this.closeAll(); this.toast('Get started hidden · it’s in Help if you need it'); }) }] })), A('Customise', () => this.dr('Home', 'Customise Home', { sections: [['On your Home', ['Numbers strip', 'Waiting for you', 'Checks due', 'Arriving and to order', 'Today’s bookings', 'Who’s on', 'Suggestions from Dacy'].map((n) => ({ text: n, actLabel: 'Hide' }))], ['Add a card', ['Low stock', 'Prep today', 'Labour this week', 'VAT return due', 'Supplier cut-offs'].map((n) => ({ text: n, actLabel: 'Add' }))]], saved: 'Home updated' }))];
+    const tn = this.tabName();
+    if (v === 'stock' && tn === 'Orders') v = 'buying';
+    const addItem = () => this.setState({ drawer: { kind: 'New stock item', wide: true, title: 'Add a stock item', inputs: [['Name', ''], ['Category', ''], ['Unit', 'each'], ['Par level', ''], ['Supplier', ''], ['Storage area', '']], buttons: [{ label: 'Add items with AI', fn: this.H(() => this.dr('New stock items', 'Add items with AI', { inputs: [['Describe what you buy', 'e.g. 5 kg vine tomatoes from Greenfield, brioche buns in 24s']], sections: [['Dacy suggests', [{ text: 'Vine Tomatoes', sub: 'per kg · Greenfield Fresh Produce · Cold store', actLabel: 'Keep' }, { text: 'Brioche Burger Buns', sub: 'case of 24 · Rye & Crumb Bakery · Dry store', actLabel: 'Keep' }]]], buttons: [{ label: 'Add 2 items', pri: true, fn: this.H(() => { this.closeAll(); this.toast('2 items added', { undo: true }); }) }] })) }, { label: 'Scan a delivery note', fn: this.H(() => this.dr('New stock items', 'Scan a delivery note', { inputs: [['Photo or file', 'Choose a photo, PDF or spreadsheet']], sections: [['Found on the note', [{ text: 'Camden Hells (30L keg)', sub: 'New item', actLabel: 'Add' }, { text: 'Coca-Cola 330ml', sub: 'Already in stock', meta: 'Matched' }]]], buttons: [{ label: 'Add 1 item', pri: true, fn: this.H(() => { this.closeAll(); this.toast('1 item added', { undo: true }); }) }] })) }, { label: 'Save item', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Item added', { undo: true }); }) }] } });
+    const more = (opts) => Object.assign(A('More', () => this.setState({ overlay: 'more', moreItems: opts })), { moreOpts: opts });
+    if (v === 'stock') {
+      if (tn === 'Items') return [more([['Storage areas', () => this.setState({ overlay: null, modal: { title: 'Storage areas', inputs: [['Areas', 'Cold store, Dry store, Bar, Cellar']], ok: this.H(() => { this.closeAll(); this.toast('Saved'); }), okLabel: 'Save' } })], ['Export items', () => this.toast('Stock list downloaded as CSV')]]), A('Stocktake', () => this.setState({ flow: 'count', step: 0, readings: {} })), A('Add item', addItem, true)];
+      if (tn === 'Waste') return [A('Bulk write-off', () => this.setState({ modal: { title: 'Write off several items', inputs: [['Items', 'Choose items'], ['Reason', 'Out of date']], ok: this.H(() => { this.closeAll(); this.toast('Written off', { undo: true }); }), okLabel: 'Write off' } })), A('Log waste', () => this.openWaste(), true)];
+      return [];
+    }
+    if (v === 'buying') {
+      if (tn === 'Supplier list') return [A('Add supplier', () => this.setState({ drawer: { kind: 'Supplier', title: 'Add a supplier', inputs: [['Name', ''], ['Email for orders', ''], ['Delivers on', ''], ['Cut-off', '']], buttons: [{ label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Supplier added', { undo: true }); }) }] } }), true)];
+      return [more([['Receive without an order', () => this.openReceive()], ['New standing order', () => this.dr('Order', 'New standing order', { inputs: [['Supplier', ''], ['Repeats', 'Every week on…'], ['Send', '24 hours before delivery'], ['Lines', 'Add stock items']], saved: 'Standing order saved' })], ['Export orders', () => this.toast('Orders downloaded as CSV')]]), A('Suppliers', () => this.setState(this.suppliersDrawer())), A('Order stock', () => this.go('ordersheet'), true)];
+    }
+    if (v === 'ordersheet') return [A('Download PDF', () => this.toast('Orders downloaded as PDF, one supplier a page')), A('Save as drafts', () => { this.go('buying', 'Purchase orders'); this.toast('3 draft orders saved · nothing sent', { undo: true }); }), A('Send orders', () => this.setState({ modal: { title: 'Send 3 orders?', body: 'Rye & Crumb Bakery, Matthew Clark and Greenfield Fresh Produce each get their order by email. Lines at 0 are left off.', ok: this.H(() => { this.closeAll(); this.toast('3 orders sent to suppliers'); this.go('buying', 'Purchase orders'); }), okLabel: 'Send orders' } }), true)];
+    if (v === 'menu') return tn === 'Menu items' ? [A('Import or export', () => this.setState({ modal: { title: 'Import or export the menu', inputs: [['Import from', 'CSV file'], ['Or export as', 'CSV']], ok: this.H(() => { this.closeAll(); this.toast('Menu exported'); }), okLabel: 'Continue' } })), A('New menu item', () => this.setState({ view: 'dish', tab: 0, dishNew: true, aiIng: false }), true)] : [A('Sync from till', () => this.toast('Till products synced'))];
+    if (v === 'recipes') return tn === 'Prep' ? [A('New prep recipe', () => this.setState({ drawer: { kind: 'Prep recipe', wide: true, title: 'New prep recipe', inputs: [['Name', ''], ['Batch makes', ''], ['Ingredients', 'Add from stock items']], buttons: [{ label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Prep recipe added'); }) }] } }), true)] : [more([['Import or export recipes', () => this.md('Import or export recipes', { inputs: [['Import from', 'CSV or Dacy file'], ['Or export as', 'CSV']], ok: 'Continue', done: 'Recipes exported' })], ['Expected waste per ingredient', () => this.dr('Recipes', 'Expected waste per ingredient', { why: 'Trim and cooking loss, used by every recipe’s cost and by Stock › Variance.', sections: [['Ingredients', [{ text: 'Vine Tomatoes', meta: '8%', actLabel: 'Edit' }, { text: 'Beef Mince 20%', meta: '3%', actLabel: 'Edit' }, { text: 'Maris Piper Potatoes', meta: '12%', actLabel: 'Edit' }]]] })]]), A('New recipe', () => this.setState({ view: 'dish', tab: 1, dishNew: true, aiIng: false }), true)];
+    if (v === 'dish') return [A('Versions and add-ons', () => this.dr('Recipe', 'Versions and add-ons', { sections: [['Versions', [{ text: 'Today · Sam Carter', sub: 'Brioche bun 1 → 1 · cost £5.23', meta: 'Current' }, { text: '9 Dec · Daniel Okafor', sub: 'Cheddar 40 g → 30 g · cost £5.31', actLabel: 'Restore' }]], ['Add-ons', [{ text: 'Extra bacon', sub: '+£2.00 · 2 rashers', actLabel: 'Edit' }, { text: 'Add a fried egg', sub: '+£1.50 · 1 egg', actLabel: 'Edit' }]]], buttons: [{ label: 'Add an add-on', pri: true, fn: this.H(() => this.md('Add an add-on', { inputs: [['Name', ''], ['Price', ''], ['Uses', 'Choose stock items']], ok: 'Add' })) }] })), A('Save', () => { this.go('menu'); this.toast('Menu item and recipe saved', { undo: true }); }, true)];
+    if (v === 'team') return tn === 'Training' ? [A('Assign training', () => this.setState({ modal: this.trainingModal('') }), true)] : [A('Add someone', () => this.setState(this.invitePatch()), true)];
+    if (v === 'rota') {
+      if (tn === 'Schedule') return [more([['Copy last week', () => this.toast('Last week copied as draft shifts', { undo: true })], ['Templates', () => this.dr('Rota', 'Templates', { sections: [['Saved templates', [{ text: 'Normal week', sub: '42 shifts · 18 people', actLabel: 'Apply', fn: () => { this.closeAll(); this.toast('Normal week applied as draft shifts', { undo: true }); } }, { text: 'Christmas week', sub: '51 shifts', actLabel: 'Apply' }]]], buttons: [{ label: 'Save this week as a template', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Template saved'); }) }] })], ['Forecast and staff levels', () => this.dr('Rota', 'Forecast and staff levels', { why: 'The forecast drives the labour target and Smart plan.', sections: [['Next week’s forecast', DAYS.map((d, i) => ({ text: d, meta: ['£2,100', '£2,240', '£2,380', '£2,600', '£3,900', '£4,210', '£1,670'][i], actLabel: 'Edit' }))], ['Staff needed per hour of sales', [{ text: 'Kitchen', meta: '1 per £400', actLabel: 'Edit' }, { text: 'Front of house', meta: '1 per £350', actLabel: 'Edit' }]]] })], ['Holidays', () => this.dr('Rota', 'Holidays', { sections: [['Bank holidays', [{ text: 'Christmas Day', meta: 'Fri 25 Dec' }, { text: 'Boxing Day', meta: 'Mon 28 Dec (substitute)' }]]], buttons: [{ label: 'Add a closed day', pri: true, fn: this.H(() => this.md('Add a closed day', { inputs: [['Date', ''], ['Name', '']], ok: 'Add' })) }] })], ['Export rota', () => this.toast('Rota downloaded as PDF')]]), A('Smart plan', () => this.md('Smart plan: draft next week', { body: 'Dacy drafts next week from the forecast, last 4 weeks of rotas and everyone’s availability and leave. Shifts arrive as drafts; nothing is published.', inputs: [['Week', 'Mon 21 Dec'], ['Labour target', '28% of sales']], ok: 'Draft the week', done: 'Next week drafted · 40 shifts to check', undo: true })), A('Publish (' + this.state.pending + ')', () => this.state.pending ? this.setState({ modal: this.publishModal(this.state.pending) }) : this.toast('Nothing to publish yet'), true)];
+      if (tn === 'Timesheets') return [A('Send to payroll', () => this.state.done.h1 ? this.setState({ modal: { title: 'Send 65.3 h to payroll?', body: 'Approved hours for 14–20 Dec go to Finance › Payroll and are exported for your payroll provider.', ok: this.H(() => { this.setState({ modal: null, done: Object.assign({}, this.state.done, { pay: true }) }); this.toast('Sent to payroll · £2,918.69 gross', { hasLink: true, linkLabel: 'Open Payroll', link: this.H(() => this.go('finance', 'Payroll')) }); }), okLabel: 'Send to payroll' } }) : this.toast('Approve the hours first'), true), A('Open clock-in kiosk', () => this.setState({ modal: { title: 'Open the clock-in kiosk on this device?', body: 'This screen becomes a kiosk where staff clock in with their PIN. Leave it with your PIN.', ok: this.H(() => { this.closeAll(); this.toast('Kiosk mode on'); }), okLabel: 'Open kiosk' } }))];
+      return [A('Add leave', () => this.setState({ modal: { title: 'Add leave', inputs: [['Person', ''], ['Type', 'Holiday'], ['From', ''], ['To', '']], ok: this.H(() => { this.closeAll(); this.toast('Leave added', { undo: true }); }), okLabel: 'Add leave' } }), true)];
+    }
+    if (v === 'checks') return [A('Set up checklists', () => this.setState({ drawer: { kind: 'Set up', wide: true, title: 'Checklists', sections: [this.sec('Your checklists', [{ text: 'Opening checks', sub: 'Opening · front of house · 8 tasks', actLabel: 'Edit' }, { text: 'Delivery temperatures', sub: 'When a delivery arrives · kitchen', actLabel: 'Edit' }, { text: 'Morning fridge & freezer temperatures', sub: 'Mid-shift · kitchen · 4 readings', actLabel: 'Edit' }, { text: 'Closing checks', sub: 'Closing · everyone on · 12 tasks', actLabel: 'Edit' }])], buttons: [{ label: 'New checklist', pri: true, fn: this.H(() => this.setState({ drawer: { kind: 'Checklist', wide: true, title: 'New checklist', inputs: [['Name', ''], ['When', 'Opening'], ['Who', 'Kitchen'], ['Tasks', 'Add tasks or readings']], buttons: [{ label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Checklist added'); }) }] } })) }] } }))];
+    if (v === 'compliance') return tn === 'Documents' ? [A('Upload document', () => this.setState({ modal: this.uploadModal('') }), true)] : tn === 'Reports' ? [A('Export for inspection', () => this.toast('Compliance pack downloaded as PDF'), true)] : [];
+    if (v === 'bookings') return [A('Booking page settings', () => this.setState({ drawer: { kind: 'Settings', wide: true, title: 'Booking page', inputs: [['Page link', '[BOOKING PAGE LINK]'], ['Venue address shown to guests', '[VENUE ADDRESS]'], ['Tables', '18'], ['Largest party online', '8'], ['Lunch', '12:00–15:00'], ['Dinner', '17:30–22:00']], sections: [this.sec('On your website', [{ text: 'Embed code', actLabel: 'Copy', fn: () => this.toast('Embed code copied') }, { text: 'See the page as a guest', actLabel: 'Open', fn: () => this.setState({ drawer: null, screen: 'guest', guestDone: false }) }])], buttons: [{ label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Saved'); }) }] } })), A('New booking', () => this.openBooking(), true)];
+    if (v === 'orders') return [A('Export', () => this.toast('Orders downloaded as CSV'))];
+    if (v === 'feedback') return [A('Export', () => this.toast('Feedback downloaded as CSV')), A('Survey settings', () => this.setState({ drawer: { kind: 'Settings', wide: true, title: 'Feedback survey', inputs: [['Send after the visit', '2 hours'], ['Send to', 'Guests who booked online']], sections: [this.sec('Questions', [{ text: 'Score out of 5', actLabel: 'Edit' }, { text: 'Would you come back?', actLabel: 'Edit' }, { text: 'Anything else?', actLabel: 'Edit' }])], buttons: [{ label: 'Preview', fn: this.H(() => this.toast('Survey preview opens')) }, { label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Saved'); }) }] } }))];
+    if (v === 'finance' && tn === 'P&L') return [A('Add a fixed cost', () => this.dr('Fixed cost', 'Add a fixed cost', { inputs: [['Name', ''], ['Amount', '£ a month, or % of sales or labour'], ['Charged on', 'All sales']], saved: 'Fixed cost added' }), true)];
+    if (v === 'finance') return tn === 'Bills' ? [A('Bills by email', () => this.dr('Bills', 'Bills by email', { fields: [['Your address', '[EMAIL-IN ADDRESS]']], why: 'Ask suppliers to send bills here, or forward them. Each one lands as a draft to check.', sections: [['Addresses', [{ text: '[EMAIL-IN ADDRESS]', sub: 'Ember & Oak Islington', actLabel: 'Copy' }]]], buttons: [{ label: 'Make a new address', fn: this.H(() => this.toast('New address made · the old one stops in 30 days')) }] })), A('Put a bill in', () => this.openBill(false), true)] : tn === 'Payroll' ? [A('Export for payroll', () => this.toast('Payroll exported as CSV'), true)] : [A('Export', () => this.toast('Downloaded as CSV'))];
+    if (v === 'reports') return [A('Export', () => this.dr('Analytics', 'Export', { sections: [['This page', [{ text: tn + ' · this week', sub: 'Spreadsheet', actLabel: 'Download', fn: () => this.toast(tn + ' downloaded') }]], ['Ready-made', [['Sales by day', 'Spreadsheet'], ['Stock valuation', 'Spreadsheet'], ['Waste by reason', 'Spreadsheet'], ['Labour by week', 'Spreadsheet']].map(([t, sub]) => ({ text: t, sub, actLabel: 'Download', fn: () => this.toast(t + ' downloaded') }))], ['Everything else', [{ text: 'Sales, bills, waste and bookings for any period', sub: 'Settings › Business › Import and export', actLabel: 'Open', fn: () => this.go('settings', 'Business') }]]], buttons: [] }))];
+    return [];
+  }
+  billPatch(existing) { return { linked: !!existing, arrival: 'all', drawer: { kind: existing ? 'Bill TEST-001 · Approved' : 'Put a bill in', wide: true, bill: true, existing, title: existing ? 'Greenfield Fresh Produce' : 'New bill' } }; }
+  receivePatch() { return { drawer: { kind: 'Receive a delivery', wide: true, receive: true, title: 'Matthew Clark · today' } }; }
+  bookingModal() { return { title: 'Add a booking', inputs: [['Date', 'Today, Tue 15 Dec'], ['Time', '19:00'], ['Guests', '2'], ['Name', ''], ['Phone or email', '']], ok: this.H(() => { const d = Object.assign({}, this.state.done, { booking: true }); this.setState({ modal: null, done: d }); this.toast('Booking added for 19:00', { undo: true }); }), okLabel: 'Add booking' }; }
+  wasteModal() { return { title: 'Log waste', inputs: [['Item or dish', 'Brioche Burger Buns'], ['Amount', '4 each'], ['Reason', 'Spoiled (last used)'], ['Note (optional)', '']], ok: this.H(() => { this.closeAll(); this.toast('4 Brioche Burger Buns logged as waste', { undo: true }); }), okLabel: 'Log waste' }; }
+  openBill(existing) { this.setState(Object.assign({ overlay: null }, this.billPatch(existing))); }
+  openReceive() { this.setState(this.receivePatch()); }
+  openBooking() { this.setState({ overlay: null, modal: this.bookingModal() }); }
+  openWaste() { this.setState({ overlay: null, modal: this.wasteModal() }); }
+
+  drawerVals() {
+    const d = this.state.drawer, s = this.state;
+    const base = { kind: '', title: '', width: '440px', why: '', hasBack: false, backLabel: '', back: null, sections: [], hasFields: false, fields: [], hasInputs: false, inputs: [], hasLines: false, linesTitle: '', lineCols: [], lines: [], hasLineAct: false, lineAct: null, lineActLabel: '', hasChoice: false, choiceTitle: '', choices: [], hasSwitches: false, hasAdjust: false, hasNote: false, note: '', buttons: [] };
+    if (!d) return base;
+    const B = (b) => b.map((x) => ({ label: x.label, fn: x.fn, pri: !!x.pri, sec: !x.pri }));
+    const out = Object.assign({}, base, { kind: d.kind, title: d.title, width: d.wide ? '720px' : '440px', why: d.why || '', hasBack: !!d.prev, backLabel: d.prev ? 'Back to ' + d.prev.title : '', back: this.H(() => this.setState({ drawer: d.prev })) });
+    if (d.fields) Object.assign(out, { hasFields: true, fields: d.fields.map(([k, v]) => ({ k, v })) });
+    if (d.inputs) Object.assign(out, { hasInputs: true, inputs: d.inputs.map(([k, v]) => ({ k, v })) });
+    if (d.adjust) out.hasAdjust = true;
+    if (d.sections) out.sections = d.sections;
+    if (d.bill) {
+      const linked = s.linked;
+      Object.assign(out, {
+        why: 'One wide drawer replaces today’s modal, drawer and second modal. Each line links to stock while you type and shows the change it will make, so a wrong pack size is caught before approving. 5 clicks, budget 6.',
+        hasInputs: true, inputs: [{ k: 'Supplier', v: 'Greenfield Fresh Produce' }, { k: 'Invoice number', v: d.existing ? 'TEST-001' : '' }, { k: 'Date', v: '15 Dec 2026' }, { k: 'Or', v: 'Scan a photo · emailed bills arrive here' }],
+        hasLines: true, linesTitle: 'Lines', lineCols: ['Line', 'Qty', 'Price', 'Stock'],
+        lines: [['Vine Tomatoes', '5 kg', '£2.40/kg', linked ? 'Vine Tomatoes · 2.53 → 7.53 kg' : 'Suggested: Vine Tomatoes (priced per kg)'], ['Basil', '2 bunches', '£1.20', linked ? 'Basil · 0 → 2 bunches' : 'Suggested: Basil (each)']],
+        hasLineAct: !linked, lineActLabel: 'Link all suggested', lineAct: this.H(() => this.setState({ linked: true })),
+        hasChoice: true, choiceTitle: 'What arrived?', choices: [['all', 'All of it, today'], ['part', 'Part of it'], ['none', 'Not yet']].map(([k, l]) => ({ label: l, on: s.arrival === k, pick: this.H(() => this.setState({ arrival: k })) })),
+        hasNote: true, note: 'Item cost changes are shown on the line: Vine Tomatoes £3.38 → £2.73 a kg. A price far from the usual cost is flagged here, and never blocks saving.',
+        buttons: B(d.existing ? [{ label: 'Close', fn: this.H(() => this.closeAll()) }] : [{ label: 'Save as draft', fn: this.H(() => { this.closeAll(); this.toast('Bill saved as a draft'); }) }, { label: 'Approve', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Bill approved · 2 items added to stock, 1 cost updated', { undo: true, hasLink: true, linkLabel: 'Open bill', link: this.H(() => this.openBill(true)) }); }) }])
+      });
+    }
+    if (d.receive) Object.assign(out, {
+      hasInputs: true, inputs: [{ k: 'Bill number', v: '' }, { k: 'Bill total', v: '£[TOTAL]' }, { k: 'Or', v: 'Scan the paper bill' }, { k: 'Delivered by', v: 'Matthew Clark driver' }],
+      hasNote: true, note: 'No bill with the delivery? Receive now and add it later; it waits in Finance › Bills.',
+      hasLines: true, linesTitle: 'Expected lines', lineCols: ['Item', 'Expected', 'Received', 'Stock'],
+      lines: [['Camden Hells (30L keg)', '3 kegs', '3', '7.66 → 10.66'], ['Coca-Cola 330ml', '4 cases', '4', '325 → 421'], ['House Red – Montepulciano', '1 case', '1', '41.52 → 47.52']],
+      buttons: B([{ label: 'Receive, bill later', fn: this.H(() => { const dn = Object.assign({}, s.done, { recv: true }); this.setState({ drawer: null, done: dn }); this.toast('Delivery received · stock updated', { undo: true }); }) }, { label: 'Receive and add bill', pri: true, fn: this.H(() => { const dn = Object.assign({}, s.done, { recv: true }); this.setState({ drawer: null, done: dn }); this.toast('Received · stock updated · bill waiting for approval', { undo: true }); }) }])
+    });
+    if (d.invite) Object.assign(out, {
+      hasInputs: true, inputs: [{ k: 'Email', v: '' }, { k: 'Name', v: '' }, { k: 'Works as', v: 'Sous Chef' }, { k: 'Wage', v: '£[WAGE]/hr' }],
+      hasSwitches: true,
+      buttons: B([{ label: 'Add without a login', fn: this.H(() => { this.closeAll(); this.toast('Added to Team', { hasLink: true, linkLabel: 'Open their page', link: this.H(() => this.setState(this.personPatch('New starter'))) }); }) }, { label: 'Send invite', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Invite sent · ' + this.summary(), { hasLink: true, linkLabel: 'Open their page', link: this.H(() => this.setState(this.personPatch('New starter'))) }); }) }])
+    });
+    if (!d.bill && !d.receive && !d.invite && d.buttons) out.buttons = B(d.buttons);
+    return out;
+  }
+  inviteAreas() {
+    const s = this.state, def = ROLE_AREAS[s.inviteRole];
+    return AREAS.map(([k, label, desc]) => { const byRole = def.includes(k), on = s.inviteAccess[k] !== undefined ? s.inviteAccess[k] : byRole; return { k, label, desc, on, changed: on !== byRole, changeLabel: on ? 'Added' : 'Removed', toggle: this.H(() => this.setState((st) => ({ inviteAccess: Object.assign({}, st.inviteAccess, { [k]: !on }) }))) }; });
+  }
+  summary() {
+    const s = this.state, a = this.inviteAreas(), name = ROLE_NAMES[s.inviteRole];
+    const add = a.filter((x) => x.changed && x.on).map((x) => x.label), rem = a.filter((x) => x.changed && !x.on).map((x) => x.label);
+    if (s.inviteRole === 'STAFF') return add.length ? 'Staff portal + ' + add.join(', ') : 'Staff portal only';
+    if (!add.length && !rem.length) return 'Everything a ' + name + ' has';
+    return name + ' access' + (add.length ? ', plus ' + add.join(', ') : '') + (rem.length ? ', without ' + rem.join(', ') : '');
+  }
+
+  flowVals() {
+    const s = this.state, f = s.flow;
+    const base = { kind: 'Step flow', title: '', progress: '', stepTitle: '', why: '', hasText: false, text: '', rows: [], hasNote: false, note: '', canBack: s.step > 0, next: 'Next', blocked: false, ready: true };
+    const Row = (name, sub, extra) => Object.assign({ name, sub, hasInput: false, val: '', change: null, hasPill: false, pill: '', hasPick: false, pick: null, pickLabel: '', warn: false, range: '' }, extra || {});
+    if (f === 'count') {
+      const steps = [['Dry store', [['Brioche Burger Buns', 'each · system total hidden until review', '20'], ['Sourdough Loaf (800g)', 'each', '4'], ['Espresso Beans', 'kg', '1.5']]], ['Cellar', [['Camden Hells (30L keg)', 'each', '7'], ['Coca-Cola 330ml', 'each', '320'], ['House Red – Montepulciano', 'each', '41']]], ['Review', null]];
+      const st = steps[s.step];
+      if (!st[1]) return Object.assign(base, { title: 'Stock count', progress: 'Step 3 of 3', stepTitle: 'Review the differences, biggest £ first', why: 'Blind counting, the running total and autosave already work well and stay. The review now says what happens to items not counted.', rows: [Row('Brioche Burger Buns', 'Counted 20 · expected 64 · £24.20 less'), Row('Camden Hells (30L keg)', 'Counted 7 · expected 7.66 · £92.66 less'), Row('Coca-Cola 330ml', 'Counted 320 · expected 325 · £3.75 less')], hasNote: true, note: '33 items weren’t counted. They keep the stock they had. Dacy checked: Brioche Burger Buns looks low against this week’s sales; recount? After saving you can order everything that’s below par.', next: 'Submit count' });
+      return Object.assign(base, { title: 'Stock count', progress: 'Step ' + (s.step + 1) + ' of 3 · running total £[TOTAL]', stepTitle: st[0], why: 'A count is a step flow: full screen, by area, saving as you go, and it can be left and picked up later. Started from Stock in 1 click.', rows: st[1].map(([n, u, v]) => Row(n, u, { hasInput: true, val: s.readings[n] !== undefined ? s.readings[n] : v, change: (e) => { const val = e.target.value; this.setState((st2) => ({ readings: Object.assign({}, st2.readings, { [n]: val }) })); } })) });
+    }
+    if (f === 'check') {
+      const r = s.readings, warnFish = r.fish !== undefined && r.fish !== '' && (Number(r.fish) > 3 || Number(r.fish) < 0);
+      const rows = FRIDGES.map(([k, n, range]) => Row(n, 'Range ' + range, { hasInput: true, val: r[k] || '', change: (e) => { const v = e.target.value; this.setState((st) => ({ readings: Object.assign({}, st.readings, { [k]: v }) })); }, warn: k === 'fish' && warnFish, range }));
+      rows.push(Row('Sample readings', 'Fill the round with example readings', { hasPick: true, pickLabel: 'Fill in', pick: this.H(() => this.setState({ readings: { walk: '4', fish: '6', grill: '3', freezer: '-18' } })) }));
+      const blocked = warnFish && !s.action;
+      return Object.assign(base, { kind: 'Step flow · tablet sized', title: 'Morning fridge & freezer temperatures', progress: 'Due by 11:30', stepTitle: 'Type each reading', why: 'Every reading in one list with its range, and one Done: 2 clicks instead of 11. An out-of-range reading asks what was done before the check can finish, and managers get an alert. In the audit, 6 °C in the fish fridge passed as Done.', rows, canBack: false, next: 'Done', blocked, ready: !blocked });
+    }
+    if (f === 'till') {
+      const steps = [['Pick your till', [['Square', ''], ['Toast', ''], ['Clover', ''], ['Epos Now', ''], ['SumUp', '']]], ['Sign in to Square', null], ['Check matched products', [['10oz Ribeye', 'Matched to a dish'], ['Burrata & Tomatoes', 'Matched to a dish'], ['[TILL PRODUCT]', 'Not matched · link it now or later']]]];
+      const st = steps[s.step];
+      return Object.assign(base, { kind: 'Step flow', title: 'Connect your till', progress: 'Step ' + (s.step + 1) + ' of 3', stepTitle: st[0], why: 'Connecting a till is its own step flow, the same from first-run setup and from Settings › Integrations. Sales arrive with the till’s first sync, every 5–10 minutes today.', hasText: !st[1], text: 'You’ll sign in on Square’s own page, then come back here. Dacy never sees your Square password.', rows: st[1] ? st[1].map(([n, sub]) => Row(n, sub, s.step === 0 ? { hasPick: true, pickLabel: 'Choose', pick: this.H(() => this.setState({ step: 1 })) } : { hasPill: true, pill: sub.startsWith('Matched') ? 'Matched' : 'Check' })) : [], next: s.step === 2 ? 'Finish' : 'Next' });
+    }
+    if (f === 'setup') {
+      const steps = ['Connect your till', 'Add your team', 'Add suppliers and stock items'];
+      return Object.assign(base, { kind: 'First-run setup', title: 'Set up Ember & Oak', progress: 'Step ' + (s.step + 1) + ' of 3', stepTitle: steps[s.step], why: 'First-run setup is one step flow instead of a list to work out alone. Each step can be skipped and finished later from Home’s Get started card.', hasText: true, text: s.step === 0 ? 'Pick your till and sign in to it. Sales, covers and labour need it.' : s.step === 1 ? 'Add the people who work here. Invite the ones who need to log in, and choose what each can access.' : 'Add suppliers, then stock items: by hand, with the AI Builder, or by scanning a delivery note.', rows: [Row(steps[s.step], 'You can do this later', { hasPick: true, pickLabel: s.step === 0 ? 'Connect a till' : 'Add', pick: this.H(() => s.step === 0 ? this.setState({ flow: 'till', step: 0 }) : this.toast('Added')) })], next: s.step === 2 ? 'Go to Home' : 'Next' });
+    }
+    return base;
+  }
+  flowNext() {
+    const s = this.state, f = s.flow;
+    const last = { count: 2, check: 0, till: 2, setup: 2 }[f];
+    if (s.step < last) { this.setState({ step: s.step + 1 }); return; }
+    if (f === 'count') { const d = Object.assign({}, s.done, { count: true }); this.setState(Object.assign({ flow: null, done: d }, this.stocktakeDrawer(true))); this.toast('Count saved · stock updated'); }
+    if (f === 'check') { const d = Object.assign({}, s.done, { check: true }); this.setState({ flow: null, done: d }); this.toast(s.action ? 'Check done · fish fridge reading sent to managers' : 'Check done', { undo: true }); }
+    if (f === 'till') { this.setState(this.state.screen === 'signup' ? { flow: 'setup', step: 1 } : { flow: null }); this.toast('Square connected · first sales in 5–10 minutes'); }
+    if (f === 'setup') { this.setState({ flow: null, screen: 'app', persona: 'owner', view: 'home', getStarted: true }); }
+  }
+
+  renderVals() {
+    const s = this.state, p = this.me(), H = this.H.bind(this);
+    const waiting = this.queue().filter((x) => !s.done[x.id]).length;
+    const canSee = (it) => it.need.some((a) => this.has(a));
+    const isOn = (id) => s.view === id || (s.view === 'ordersheet' && id === 'stock') || (s.view === 'dish' && (id === 'menu' || id === 'recipes') && (s.tab === 0 ? id === 'menu' : id === 'recipes'));
+    const navPage = (it, inGroup) => { const on = isOn(it.id); return { isHead: false, isDiv: false, open: false, closed: false, expanded: 'false', toggle: null, indent: inGroup ? '38px' : '', isPage: true, label: it.label, icon: ICONS[it.id], on, off: !on, inGroup, go: H(() => this.go(it.id)), hasBadge: it.id === 'home' && waiting > 0, badge: String(waiting) }; };
+    const nav = [];
+    NAVG.forEach((g) => {
+      if (!g.g) { nav.push(navPage(g, false)); return; }
+      const items = g.items.filter(canSee);
+      if (!items.length) return;
+      if (items.length === 1) { nav.push(navPage(items[0], false)); return; }
+      const closed = !s.navOpen[g.g];
+      nav.push({ isHead: true, isDiv: false, isPage: false, label: g.g, icon: ICONS['g' + g.g], indent: '', open: !closed, closed, expanded: closed ? 'false' : 'true', toggle: H(() => this.setState((st) => ({ navOpen: Object.assign({}, st.navOpen, { [g.g]: !st.navOpen[g.g] }) }))), go: null, on: false, off: false, hasBadge: false, badge: '' });
+      items.filter((it) => !closed || isOn(it.id)).forEach((it) => nav.push(navPage(it, true)));
+    });
+    const tabs = this.tabsFor(s.view), curTab = tabs[s.tab];
+    const view = s.view, isHome = view === 'home', isWeek = view === 'rota' && (curTab === 'Schedule' || curTab === 'Timesheets'), isRota = view === 'rota' && curTab === 'Schedule', isDish = view === 'dish';
+    const ctRaw = (isHome || isRota || isDish) ? null : this.content();
+    const c = ctRaw || { type: 'none', cols: [], rows: [], groups: [], tiles: [], charts: [], empty: '', emptyAct: null, emptyActLabel: '', footNote: '', bulk: null, bulkLabel: '', selectAll: null, save: null, filters: [], search: '', slices: [] };
+    const fkey = view + '|' + curTab, fsel = s.filt[fkey] || 0;
+    const ct = { isCards: c.type === 'cards', isList: c.type === 'list' || (c.type === 'report' && c.groups.length > 0), isForm: c.type === 'form', isTable: c.type === 'table', isOrder: c.type === 'order', isEmpty: c.type === 'empty', groups: c.groups, tiles: c.tiles, hasTiles: c.tiles.length > 0, hasTop: c.tiles.length > 0 || c.slices.length > 0, charts: c.charts.map((x) => this.chartOf(x)), hasCharts: c.charts.length > 0, empty: c.empty, hasEmptyAct: !!c.emptyAct, emptyAct: c.emptyAct, emptyActLabel: c.emptyActLabel, cols: c.cols, rows: c.rows, hasBulk: !!c.hasBulk, bulkFn: c.bulk, bulkLabel: c.bulkLabel, selectAll: c.selectAll, save: c.save, hasFootNote: !!c.footNote, footNote: c.footNote, hasBar: c.filters.length > 0 || !!c.search, hasSearch: !!c.search, search: c.search, filters: c.filters.map((f, i) => ({ label: f, on: i === fsel, off: i !== fsel, pick: H(() => this.setState((st) => ({ filt: Object.assign({}, st.filt, { [fkey]: i }) }))) })), hasSlices: c.slices.length > 0, slices: c.slices };
+    const fmt = (n) => (Math.round(n * 100) / 100).toString();
+    let osTotal = 0, osLines = 0;
+    const os = view === 'ordersheet' ? OS.map((g) => {
+      const rows = g.items.map(([k, name, stock, par, pack, packLabel, unit, perDay, price]) => {
+        const need = Math.max(0, par - stock), sug = Math.ceil(need / pack - 1e-9), q = s.osQty[k] !== undefined ? s.osQty[k] : sug, after = stock + q * pack;
+        return { k, name, below: stock < par, q: String(q), packLabel, stock: fmt(stock) + ' ' + unit, par: fmt(par), after: fmt(after) + ' ' + unit, lasts: perDay ? 'about ' + Math.floor(after / perDay) + ' days' : '', why: q === sug ? (sug ? 'Suggested: ' + fmt(need) + ' to reach par → ' + sug + ' × ' + packLabel : 'At or above par') : 'You changed this (suggested ' + sug + ')', line: '£' + (q * price).toFixed(2), qty: q, price,
+          minus: H(() => this.setState((st) => ({ osQty: Object.assign({}, st.osQty, { [k]: Math.max(0, q - 1) }) }))), plus: H(() => this.setState((st) => ({ osQty: Object.assign({}, st.osQty, { [k]: q + 1 }) }))),
+          move: H(() => this.md('Order ' + name + ' from another supplier', { inputs: [['Supplier', 'Bidfood · £' + (price * 0.95).toFixed(2) + ' a ' + packLabel], ['Quantity', String(q)]], ok: 'Move', done: name + ' moved to Bidfood' })), canMove: k === 'tom' || k === 'coke' };
+      });
+      const shown = rows.filter((r) => r.below || r.qty > 0 || s.osMore[g.sup]);
+      const hidden = rows.length - shown.length;
+      const total = rows.reduce((a, r) => a + r.qty * r.price, 0), n = rows.filter((r) => r.qty > 0).length;
+      osTotal += total; osLines += n;
+      return { sup: g.sup, cut: g.cut, arrives: g.arrives, rows: shown, total: '£' + total.toFixed(2), lines: n + (n === 1 ? ' item' : ' items'), hasMore: hidden > 0, moreLabel: 'Show ' + hidden + ' more from ' + g.sup + ' (not low)', more: H(() => this.setState((st) => ({ osMore: Object.assign({}, st.osMore, { [g.sup]: true }) }))), underMin: g.min > 0 && total > 0 && total < g.min, minNote: 'Under ' + g.sup + '’s £' + g.min + ' minimum order. Add more, or it may not be delivered.' };
+    }) : [];
+    const dishData = s.dishNew && !s.aiIng ? { name: 'New dish', cat: '', price: '', till: 'Not linked', ing: [], cost: '£0.00', margin: '—' } : { name: s.dishNew ? 'New dish' : 'TEST – Tomato Bruschetta', cat: 'Starters', price: '£7.50', till: 'Linked', ing: [{ n: 'Sourdough', q: '60 g', c: '£0.31', ai: s.dishNew }, { n: 'Vine Tomatoes', q: '120 g', c: '£0.33', ai: s.dishNew }, { n: 'Olive oil', q: '10 ml', c: '£0.10', ai: s.dishNew }, { n: 'Garlic', q: '3 g', c: '£0.02', ai: s.dishNew }], cost: '£0.86', margin: '86.2%' };
+    dishData.noIng = dishData.ing.length === 0; dishData.hasIng = !dishData.noIng;
+    const canLeave = this.has('rota'), leaveDone = !!s.done.l1;
+    const rota = STAFF.map(([name, pos]) => ({ name, pos, cells: DAYS.map((day) => { const key = name + '|' + day, txt = s.shifts[key] || BASE_SHIFTS[key], leave = key === 'Grace Adeyemi|Thu 17', unav = !txt && !leave ? UNAVAILABLE[key] : ''; return { day, has: !!txt, none: !txt && !leave && !unav, unav: !!unav, unavLabel: unav || '', leave, leaveState: leaveDone ? 'Approved' : 'Pending', leavePending: leave && !leaveDone && canLeave, approveLeave: H(() => this.approve(['l1'])), declineLeave: H(() => this.toast('Leave declined · Grace Adeyemi told', { undo: true })), text: txt || '', isNew: !!s.shifts[key], add: H(() => this.setState({ quick: key })), open: H(() => this.dr('Shift', name + ' · ' + day, { wide: false, fields: [['Time', txt || ''], ['Works as', pos], ['Break', 'Company rules: 30 min after 6 h']], buttons: [{ label: 'Delete', fn: H(() => { this.closeAll(); this.toast('Shift deleted', { undo: true }); }) }, { label: 'Swap with someone', fn: H(() => this.md('Swap ' + name.split(' ')[0] + '’s shift', { body: 'Only people free and allowed to work as ' + pos + ' are listed. Both people are told when you publish.', inputs: [['Swap with', 'Ethan Clarke'], ['Their shift', 'Wed 16 · 17:00–23:00']], ok: 'Swap shifts', done: 'Shifts swapped · publish to tell them', undo: true })) }, { label: 'Offer as an open shift', fn: H(() => { this.closeAll(); this.toast('Offered to everyone who can work as ' + pos); }) }, { label: 'Edit', pri: true, fn: H(() => { this.closeAll(); this.setState({ quick: key }); }) }] })) }; }) }));
+    const M = (label, fn, sub) => ({ label, sub: sub || '', hasSub: !!sub, fn: H(fn), isItem: true, isHead: false });
+    const Hd = (label) => ({ label, sub: '', hasSub: false, fn: null, isItem: false, isHead: true });
+    const newItems = [];
+    if (this.has('bills')) newItems.push(M('Put a bill in', () => this.openBill(false)));
+    newItems.push(M('Log waste', () => this.openWaste()));
+    if (this.has('inventory')) { newItems.push(M('Start a stocktake', () => this.setState({ overlay: null, flow: 'count', step: 0, readings: {} }))); newItems.push(M('Log a batch', () => this.go('recipes', 'Prep'))); }
+    if (this.has('bookings')) newItems.push(M('Add a booking', () => this.openBooking()));
+    if (this.has('rota')) newItems.push(M('Add a shift', () => this.go('rota', 'Schedule')));
+    if (this.has('staff')) newItems.push(M('Add someone to the team', () => this.setState(Object.assign({ overlay: null }, this.invitePatch()))));
+    newItems.push(M('Request leave', () => this.setState({ overlay: null, modal: { title: 'Request leave', inputs: [['Type', 'Holiday'], ['From', ''], ['To', ''], ['Note', '']], ok: H(() => { this.closeAll(); this.toast('Request sent to your manager'); }), okLabel: 'Send request' } })));
+    const notifs = [];
+    if (this.has('checklists') || p.owner) notifs.push(M('Fish fridge read 6 °C', () => this.go('checks'), '11:12 · Morning temperatures'));
+    if (this.has('checklists') || p.owner) notifs.push(M('Closing checks were missed', () => this.go('compliance', 'Reports'), 'Yesterday · 23:00'));
+    if (this.has('bills')) notifs.push(M('Bill emailed in from Rye & Crumb Bakery', () => this.go('finance', 'Bills'), '09:40 · waiting for approval'));
+    if (this.has('staff')) notifs.push(M('Chloe Bennett accepted her invite', () => this.go('team', 'People'), 'Yesterday'));
+    notifs.push(M('Next week’s rota is published', () => (this.has('rota')) ? this.go('rota', 'Schedule') : this.go('home'), 'Mon 14 Dec'));
+    const outsideGo = (scr) => () => this.setState({ overlay: null, screen: scr, su: 0, guestDone: false, flow: null, drawer: null, modal: null });
+    const acctItems = [M('My shifts, hours and leave', () => this.go('mywork')), M('Profile and password', () => this.dr('Account', 'Profile and password', { inputs: [['Name', p.label || 'Sam Carter'], ['Email', '[EMAIL]'], ['Phone', '[PHONE]']], sections: [['Password', [{ text: 'Change password', sub: 'Last changed 3 months ago', actLabel: 'Change', fn: () => this.md('Change password', { inputs: [['Current password', ''], ['New password', '']], ok: 'Change password', done: 'Password changed' }) }]], ['Notifications', [{ text: 'Email me', sub: 'Bills to approve, missed checks, leave requests', actLabel: 'Change' }]]].concat(['shift', 'rota'].includes(p.id) ? [['Pay details', [{ text: 'Bank account and National Insurance', sub: 'Only you and payroll see these', actLabel: 'Edit' }]]] : []) })), M('Sign out', () => this.toast('Signed out')), Hd('TEST PEOPLE')]
+      .concat(PERSONAS.map((x) => M(x.label + (x.id === s.persona ? ' (now)' : ''), () => this.setState({ persona: x.id, view: 'home', tab: 0, overlay: null, drawer: null, modal: null, flow: null, screen: 'app', sel: {}, site: 'Ember & Oak Islington', allSites: x.id === 'group', ask: false }), x.role)))
+      .concat([Hd('SCREENS OUTSIDE THE APP'), M('Sign-up', outsideGo('signup')), M('Guest booking page', outsideGo('guest')), M('No-access page', outsideGo('noaccess'))]);
+    const helpItems = [M('Help for this page', () => this.helpDrawer(TITLES[view] || 'Home')), M('Tutorials', () => this.dr('Help', 'Tutorials', { sections: [['Getting started', [{ text: 'Set up Dacy in 10 minutes', sub: 'Video · 10 min', actLabel: 'Watch' }, { text: 'Connect your till', sub: 'Video · 3 min', actLabel: 'Watch' }]], ['By page', ['Stock', 'Suppliers', 'Menu', 'Recipes', 'Rota', 'Checklists', 'Finance'].map((n) => ({ text: n, sub: 'Video · 2 min', actLabel: 'Watch' }))]], buttons: [] })), M('Contact support', () => this.supportDrawer()), M('What’s new', () => this.dr('Help', 'What’s new', { sections: [['14 Dec', [{ text: 'Order sheet', sub: 'Order from every supplier on one page' }, { text: 'Import and export', sub: 'One place for every import and export, in Settings' }, { text: 'Access per person', sub: 'Choose what each login can see' }]]], buttons: [] })), M('Give feedback on Dacy', () => this.md('Give feedback on Dacy', { inputs: [['How likely are you to recommend Dacy? (0–10)', ''], ['What should we improve?', '']], ok: 'Send', done: 'Thanks · the Dacy team reads every one' }))];
+    const MENUS = {
+      new: { left: 'auto', right: '16px', top: '60px', bottom: 'auto', width: '260px', title: '', items: newItems },
+      sites: { left: '12px', right: 'auto', top: '104px', bottom: 'auto', width: '260px', title: 'Location', items: (p.group ? [M('All locations', () => { this.setState({ overlay: null, site: 'Ember & Oak Islington', allSites: true }); this.go('home'); }), M('Ember & Oak Islington', () => this.setState({ overlay: null, site: 'Ember & Oak Islington', allSites: false })), M('[Second site]', () => this.setState({ overlay: null, site: '[Second site]', allSites: false }))] : [M('Ember & Oak Islington', () => this.setState({ overlay: null }), 'Your only location')]).concat(p.owner ? [M('Add a location', () => { this.go('settings', 'Sites'); this.dr('Site', 'Add a location', { inputs: [['Name', ''], ['Address', ''], ['Clock-in area', '100 m']], saved: 'Location added' }); })] : []) },
+      more: { left: 'auto', right: '24px', top: '112px', bottom: 'auto', width: '240px', title: '', items: (s.moreItems || []).map(([l, f]) => M(l, () => { this.setState({ overlay: null }); f(); })) },
+      help: { left: '12px', right: 'auto', top: 'auto', bottom: '100px', width: '260px', title: 'Help', items: helpItems },
+      notifs: { left: '240px', right: 'auto', top: 'auto', bottom: '10px', width: '340px', title: 'Notifications', items: notifs },
+      account: { left: '12px', right: 'auto', top: 'auto', bottom: '64px', width: '300px', title: p.name + ' · ' + p.role, items: acctItems }
+    };
+    const mm = MENUS[s.overlay] || { left: 'auto', right: 'auto', top: 'auto', bottom: 'auto', width: '260px', title: '', items: [] };
+    const menu = Object.assign({}, mm, { hasTitle: !!mm.title });
+    const results = [];
+    if (this.has('inventory') || p.owner) results.push({ label: 'Brioche Burger Buns · ' + (20 + s.stockAdj) + ' each · Low', kind: 'Stock item', fn: H(() => this.setState(Object.assign({ overlay: null }, this.itemPatch(ITEMS[0])))), hasAct: this.has('inventory'), actLabel: 'Adjust', act: H(() => this.setState(Object.assign({ overlay: null }, this.itemPatch(ITEMS[0]), { adjusting: true }))) });
+    if (this.has('bills')) results.push({ hasAct: false, label: 'Rye & Crumb Bakery', kind: 'Supplier', fn: H(() => this.setState(this.suppliersDrawer())) });
+    if (this.has('inventory')) results.push({ hasAct: false, label: 'Variance · last stocktake', kind: 'Stocktake', fn: H(() => this.setState(this.stocktakeDrawer(!!s.done.count))) });
+    results.push({ hasAct: false, label: 'Ask Dacy: how many buns did we sell this week?', kind: 'Ask', fn: H(() => this.setState({ overlay: null, ask: true })) });
+    const su = [['Choose a plan', ['Plan']], ['Your account', ['Name', 'Email', 'Phone (required)', 'Password']], ['Your restaurant', ['Restaurant name', 'Address', 'Number of sites']], ['Review', []]];
+    const suStep = su[Math.min(s.su, 3)];
+    const sv = s.screen;
+    const page = { title: TITLES[view] || '', sub: '', hasSub: false, actions: (() => {
+        const all = this.actions(), moreOpts = [].concat(...all.filter((x) => x.moreOpts).map((x) => x.moreOpts)), btns = all.filter((x) => !x.moreOpts);
+        const pri = btns.filter((x) => x.pri), sec = btns.filter((x) => !x.pri);
+        const keep = sec.slice(Math.max(0, sec.length - (2 - pri.length))), over = sec.filter((x) => !keep.includes(x)).map((x) => [x.label, () => x.fn()]);
+        const opts = over.concat(moreOpts), out = keep.concat(pri).map((x) => Object.assign({ kebab: false }, x));
+        if (opts.length) out.push({ label: 'More', pri: false, sec: false, kebab: true, fn: H(() => this.setState({ overlay: 'more', moreItems: opts })) });
+        return out; })(), tabs: tabs.map((label, i) => ({ label, on: i === s.tab, off: i !== s.tab, go: H(() => this.setState({ tab: i, quick: null })) })), hasTabs: tabs.length > 0 };
+    if (isHome) { page.title = p.group && s.allSites ? 'All locations' : 'Home'; page.sub = 'Tue 15 Dec · ' + s.site; page.hasSub = true; }
+    if (isDish) { page.title = s.dishNew ? (s.tab === 1 ? 'New recipe' : 'New menu item') : 'TEST – Tomato Bruschetta'; }
+    const crumb = view === 'dish' ? 'Menu › Menu items' : view === 'ordersheet' ? 'Suppliers › Purchase orders' : view === 'mywork' ? p.name : '';
+    const md = s.modal ? { title: s.modal.title, hasBody: !!s.modal.body, body: s.modal.body || '', inputs: (s.modal.inputs || []).map(([k, v]) => ({ k, v })), ok: s.modal.ok, okLabel: s.modal.okLabel } : { title: '', hasBody: false, body: '', inputs: [], ok: null, okLabel: '' };
+    const toast = s.toast ? { msg: s.toast.msg, undo: !!s.toast.undo, hasLink: !!s.toast.hasLink, link: s.toast.link || null, linkLabel: s.toast.linkLabel || '' } : { msg: '', undo: false, hasLink: false, link: null, linkLabel: '' };
+    const drawerOpen = !!s.drawer;
+    const roleShort = p.owner ? (p.group ? 'Owner · 2 sites' : 'Owner') : p.role.split(',')[0];
+    return {
+      backToApp: () => this.setState({ screen: 'app', view: 'home', tab: 0 }),
+      outside: sv !== 'app', inApp: sv === 'app', isSignup: sv === 'signup', isGuest: sv === 'guest', isNoAccess: sv === 'noaccess',
+      isGroup: !!p.group, notGroupSite: !p.group, siteName: s.site, siteLabel: p.group && s.allSites ? 'All locations' : s.site,
+      hasSettings: this.has('settings'), settingsOn: view === 'settings', settingsOff: view !== 'settings', goSettings: H(() => this.go('settings')), openSites: H(() => this.setState({ overlay: 'sites' })), openSearch: H(() => this.setState({ overlay: 'search' })), openNew: H(() => this.setState({ overlay: 'new' })),
+      openHelp: H(() => this.setState({ overlay: 'help' })), openNotifs: H(() => this.setState({ overlay: 'notifs' })), openAccount: H(() => this.setState({ overlay: 'account' })),
+      notifCount: String(notifs.length), hasNotifs: notifs.length > 0,
+      toggleAsk: H(() => this.setState({ ask: !s.ask, drawer: null })), askOn: s.ask ? 'true' : 'false',
+      homeTiles: [{ k: 'Sales today', v: '£1,284', note: '+8% on last Tuesday' }, { k: 'Covers', v: s.done.booking ? '11' : '9', note: 'booked today' }, { k: 'Labour', v: '27.8%', note: 'of sales · target 28%' }, { k: 'Food cost', v: '29.4%', note: 'this week · target 30%' }], hasHomeTiles: isHome && this.has('sales') && p.id !== 'book', noTill: false, canConnect: this.has('integrations'), connectTill: H(() => this.setState({ flow: 'till', step: 0 })),
+      nav, me: { name: p.name, role: p.role, roleShort, initials: p.name.replace(/[\[\]]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() },
+      hasCrumb: !!crumb, crumb, page,
+      isHome, cards: isHome ? this.homeCards() : [],
+      isContent: !!ctRaw, ct, os, osSummary: OS.length + ' suppliers · ' + osLines + ' items · £' + osTotal.toFixed(2),
+      isWeek, hasWeekModes: false, weekModes: [], weekPill: isRota ? 'Labour £3,240 · ' + (s.pending ? '28.4%' : '27.8%') + ' of forecast sales' : (s.done.h1 ? 'All hours approved' : '7 people waiting'), hasWeekSlice: isRota && this.has('sales'),
+      isRota, days: DAYS, rota, quickAdd: !!s.quick, quickLabel: s.quick ? s.quick.replace('|', ' · ') : '', cancelQuick: H(() => this.setState({ quick: null })), saveShift: H(() => { const sh = Object.assign({}, s.shifts, { [s.quick]: '11:00–17:00' }); this.setState({ shifts: sh, quick: null, pending: s.pending + 1 }); }),
+      isDish, dishTabDish: isDish && s.tab === 0, dishTabRecipe: isDish && s.tab === 1, dish: dishData, aiRecipe: H(() => { this.setState({ aiIng: true }); this.toast('Dacy suggested 4 ingredients from your stock items. Check each one.'); }),
+      isNoTabsInfo: false,
+      askPanel: s.ask && !drawerOpen && sv === 'app', askFolded: s.ask && drawerOpen && sv === 'app', askFoldAt: s.drawer && s.drawer.wide ? 'min(720px, 100vw)' : 'min(440px, 100vw)', unfoldAsk: H(() => this.setState({ drawer: null })), closeAsk: H(() => this.setState({ ask: false })), askOpenBill: H(() => this.openBill(true)),
+      hasMenu: !!s.overlay && s.overlay !== 'search', menu, hasSearch: s.overlay === 'search', noSearch: s.overlay !== 'search', results,
+      hasDrawer: drawerOpen, dr: this.drawerVals(), roles: ['STAFF', 'HEADCHEF', 'MANAGER'].map((r) => ({ label: ROLE_NAMES[r], on: s.inviteRole === r, off: s.inviteRole !== r, pick: H(() => this.setState({ inviteRole: r, inviteAccess: {} })) })), areas: this.inviteAreas(), accessSummary: this.summary(), cantSetAccess: !p.owner,
+      adjusting: s.adjusting, notAdjusting: !s.adjusting, startAdjust: H(() => this.setState({ adjusting: true })), saveAdjust: H(() => { const adj = s.stockAdj - 4; this.setState({ adjusting: false, stockAdj: adj, drawer: null }); this.toast('Brioche Burger Buns: −4 each · used in prep', { undo: true }); }),
+      hasModal: !!s.modal, md,
+      hasFlow: !!s.flow, fl: this.flowVals(), flowNext: H(() => this.flowNext()), flowBack: H(() => this.setState({ step: Math.max(0, s.step - 1) })), closeFlow: H(() => { this.setState({ flow: null }); this.toast('Saved. Pick it up again where you left off.'); }),
+      actions: ['Moved the fish to the walk-in', 'Called for a repair', 'Threw the fish away'].map((label, i) => ({ label, on: s.action === i, off: s.action !== i, pick: H(() => this.setState({ action: i })) })),
+      hasToast: !!s.toast, toast, undo: H(() => { this.setState(s.last ? { done: s.last.done, last: null, toast: null } : { toast: { msg: 'Undone' } }); }), hideToast: () => this.setState({ toast: null }),
+      closeAll: H(() => this.closeAll()),
+      su: { first: s.su === 0, n: s.su + 1, pct: ((s.su + 1) * 25) + '%', title: suStep[0], fields: suStep[1], canBack: s.su > 0, next: s.su === 3 ? 'Start free month' : 'Continue' }, suGoogle: H(() => { this.setState({ su: 1 }); this.toast('Signed up with Google · finish setting up your business'); }), suLogin: H(() => { this.setState({ screen: 'app', view: 'home', tab: 0 }); this.toast('Logged in'); }), suReset: H(() => this.toast('Reset link sent to your email')),
+      suBack: () => this.setState({ su: Math.max(0, s.su - 1) }), suNext: () => s.su < 3 ? this.setState({ su: s.su + 1 }) : this.setState({ flow: 'setup', step: 0 }),
+      guestDone: s.guestDone, guestForm: !s.guestDone, guestBook: () => this.setState({ guestDone: true })
+    };
+  }
+}
+</script>
+</body>
+</html>
