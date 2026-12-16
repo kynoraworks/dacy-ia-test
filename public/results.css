@@ -61,3 +61,4 @@ select { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid 
 .rpin { position: absolute; transform: translate(0, -100%); display: flex; align-items: flex-start; gap: 6px; }
 .rpin b { width: 24px; height: 24px; border-radius: 50% 50% 50% 0; background: #7B3FE4; color: #fff; display: grid; place-items: center; font-size: 11px; border: 2px solid #fff; flex: none; }
 .rpin span { background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 11px; max-width: 200px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.caption { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: 80%; background: rgba(23,23,23,.86); color: #F3EFE6; padding: 8px 14px; border-radius: 10px; font-size: 15px; line-height: 1.4; text-align: center; z-index: 7; display: none; }

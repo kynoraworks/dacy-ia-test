@@ -21,7 +21,8 @@ Every visit to `/` starts a new session, so nothing needs resetting before you s
 1. Push this folder to its own GitHub repo and import it in Vercel. No framework, no build step: `vercel.json` serves `public/` and the two functions in `api/`.
 2. In the Vercel project, open **Storage › Create › Blob** and connect the store to the project. That adds `BLOB_READ_WRITE_TOKEN` for you.
 3. In **Settings › Environment Variables**, add `RESULTS_KEY`. It's the admin password you type on `/admin`. It lives only in Vercel, never in this code, so the repo being public doesn't reveal it.
-4. Redeploy, open the site and run through it once yourself before sending the link.
+4. For transcripts, add `OPENAI_API_KEY` (an OpenAI API key). Each session then gets a **Transcribe the recording** button on `/admin`. It uses OpenAI's Whisper model; a 20-minute session costs roughly £0.10.
+5. Redeploy, open the site and run through it once yourself before sending the link.
 
 The microphone only works over HTTPS, which Vercel gives you.
 
@@ -46,4 +47,4 @@ Then open http://localhost:3000 (results key: `local`). It stores sessions in `.
 - Desktop only. It's built for a laptop or larger screen.
 - The replay is rebuilt from the prototype's own state, not a screen recording, so it's exact for the prototype but shows nothing outside it.
 - If the tester scrolls inside a long page, heatmap dots lower on that page can sit slightly off.
-- No transcript yet. The voice plays back in sync with the replay; a speech-to-text service could be added later.
+- Transcripts are made by OpenAI's Whisper on request, not live, and can mishear names. The recording is sent to OpenAI to do this.

@@ -24,10 +24,27 @@
     const parts = await Promise.all(by(/^events-\d+\.json$/).map(fetchJson));
     const events = parts.filter(Array.isArray).flat().sort((a, b) => a.t - b.t);
     const audio = by(/^audio-\d+\./);
-    return { meta: meta || {}, done, events, audio };
+    const tf = files.filter((f) => f.name === 'transcript.json').sort((a, b) => String(a.at).localeCompare(String(b.at))).pop();
+    const transcript = await fetchJson(tf);
+    return { meta: meta || {}, done, events, audio, transcript };
   }
   async function fetchJson(f) { if (!f) return null; try { return await (await fetch(f.url)).json(); } catch (e) { return null; } }
 
+  // Audio time and session time differ by when recording started and any pauses.
+  function audioClock(ev) {
+    const aStart = (ev.find((e) => e.type === 'audio-start') || {}).t;
+    const pauses = []; let p0 = null;
+    for (const e of ev) { if (e.type === 'pause') p0 = e.t; if (e.type === 'resume' && p0 != null) { pauses.push([p0, e.t]); p0 = null; } }
+    const t2a = (t) => { let a = t - aStart; for (const [s0, e0] of pauses) if (t > s0) a -= Math.min(t, e0) - s0; return a; };
+    const a2t = (a) => { let t = aStart + a; for (const [s0, e0] of pauses) if (t > s0) t += e0 - s0; return t; };
+    return { aStart, t2a, a2t };
+  }
+  function speech(ev, transcript) {
+    if (!transcript || !transcript.segments) return [];
+    const { aStart, a2t } = audioClock(ev);
+    if (aStart == null) return [];
+    return transcript.segments.map((x) => ({ t: a2t(x.start), end: a2t(x.end), text: x.text }));
+  }
   function analyse(ev) {
     const tasks = [];
     let cur = null;
@@ -113,6 +130,8 @@
     }
     session = await loadSession(files);
     tasks = analyse(session.events);
+    session.said = speech(session.events, session.transcript);
+    for (const t of tasks) t.said = session.said.filter((x) => x.end >= t.start && x.t <= (t.end || t.start));
     render(id, files);
   }
 
@@ -141,6 +160,7 @@
       <p class="small">Route through sections: ${esc(t.route.join(' → '))}</p>
       <ol class="path">${t.actions.map((a) => `<li><button class="b" data-seek="${a.t}" style="min-height:0;padding:1px 6px;font-size:11px">${fmt(a.t - t.start)}</button> ${esc(a.label || '(unlabelled)')} <span class="small">→ ${esc(prettyScreen(a.screen))}</span>${a.toast ? ' <span class="small">· “' + esc(a.toast) + '”</span>' : ''}</li>`).join('')}
       ${t.clicks.filter((c) => !c.hit).map((c) => `<li class="miss">${fmt(c.t - t.start)} clicked on nothing: ${esc(c.label || 'empty space')}</li>`).join('')}</ol>
+      ${t.said.length ? '<p class="small" style="margin-top:10px"><strong>Said during this task</strong></p><blockquote style="margin:4px 0 0;padding-left:12px;border-left:3px solid #E5482E">' + t.said.map((x) => esc(x.text)).join(' ') + '</blockquote>' : ''}
       ${t.typed.length ? '<p class="small">Typed: ' + t.typed.map((x) => '“' + esc(x.value) + '”').filter((v, i, a) => a.indexOf(v) === i).slice(-6).join(', ') + '</p>' : ''}
       </details>`).join('');
     $('detail').innerHTML = `
@@ -163,6 +183,11 @@
         <p class="small">Clicks count presses on the prototype, against the fewest clicks the task takes. Section switches count moves from one section to another (going to or from Home is free). Pauses are gaps of more than 8 seconds between clicks.</p>
         <div style="overflow-x:auto"><table><thead><tr><th>Task</th><th>Result</th><th class="num">Time</th><th class="num">Clicks</th><th class="num">On nothing</th><th class="num">Switches</th><th class="num">Pauses</th><th class="num">Ease</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
       </div>
+      <div class="panel" id="voice">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">What they said</h2><div id="voice-acts" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
+        <p class="small" id="voice-note" style="margin:8px 0 12px"></p>
+        <div class="log" id="said" style="max-height:340px"></div>
+      </div>
       <div class="panel">
         <h2>Replay</h2>
         <div class="grid2">
@@ -182,6 +207,7 @@
       <div class="panel"><h2>Comments</h2>${(() => { const cs = ev.filter((e) => e.type === 'comment'); return cs.length ? '<table><thead><tr><th>#</th><th>Task</th><th>Where</th><th>Comment</th><th></th></tr></thead><tbody>' + cs.map((c) => `<tr><td>${c.n}</td><td>${esc((TASKS.find((x) => x.id === c.task) || {}).title || c.task)}</td><td class="small">${esc(prettyScreen(c.screen))}</td><td>${esc(c.text)}</td><td><button class="b" data-seek="${c.t}">Watch</button></td></tr>`).join('') + '</tbody></table>' : '<p class="small">No pinned comments. Check the voice recording for spoken ones.</p>'; })()}</div>
       <div class="panel"><h2>Paths, task by task</h2>${paths}</div>
       <div class="panel"><h2>Answers at the end</h2>${answers.length ? answers.map((a) => `<h3>${esc(a.question)}</h3><p>${esc(a.text) || '<span class="small">No typed answer (check the recording).</span>'}</p>`).join('') : '<p class="small">Not answered.</p>'}
+        ${(() => { const lastEnd = Math.max(0, ...tasks.map((t) => t.end || 0)); const after = session.said.filter((x) => x.t >= lastEnd); return after.length ? '<h3>Said out loud during the questions</h3><blockquote style="margin:4px 0 12px;padding-left:12px;border-left:3px solid #E5482E">' + after.map((x) => esc(x.text)).join(' ') + '</blockquote>' : ''; })()}
         <p><button class="b" id="dl">Download all raw data (JSON)</button></p></div>`;
     $('back').addEventListener('click', () => { if (player) player.stop(); location.hash = ''; });
     $('del-one').addEventListener('click', () => { if (player) player.stop(); removeSessions(id); });
@@ -190,7 +216,8 @@
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ meta, events: ev }, null, 1)], { type: 'application/json' }));
       a.download = 'dacy-test-' + id + '.json'; a.click();
     });
-    player = makePlayer($('stage-wrap'), $('log'), ev, meta, session.audio);
+    player = makePlayer($('stage-wrap'), $('log'), ev, meta, session.audio, session.said);
+    drawVoice(id);
     $('detail').querySelectorAll('[data-seek]').forEach((b) => b.addEventListener('click', () => { player.seek(Number(b.dataset.seek)); $('stage-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
     const hmTask = $('hm-task'), hmScreen = $('hm-screen');
     const fillScreens = () => {
@@ -209,6 +236,49 @@
     return [name + (tab ? ' › ' + tab : ''), overlay ? overlay + ' menu' : '', drawer ? 'drawer: ' + drawer.split(':').slice(1).join(':') : '', modal ? modal.replace('modal:', 'dialog: ') : '', flow ? flow.replace('flow:', 'flow: ') : ''].filter(Boolean).join(' · ');
   }
 
+  // ---------- voice and transcript ----------
+  function drawVoice(id) {
+    const acts = $('voice-acts'), note = $('voice-note'), list = $('said');
+    const said = session.said;
+    if (!session.audio.length) { note.textContent = 'No voice was recorded in this session.'; list.style.display = 'none'; return; }
+    const mins = Math.max(1, Math.round(session.audio.length * 5 / 60));
+    acts.innerHTML = '<button class="b" id="dl-audio">Download the recording</button>' + (said.length ? '<button class="b" id="dl-text">Download the transcript</button><button class="b" id="re-tr">Transcribe again</button>' : '<button class="b pri" id="do-tr">Transcribe the recording</button>');
+    const startT = tasks.length ? tasks[0].start : 0;
+    if (said.length) {
+      note.textContent = 'About ' + mins + (mins === 1 ? ' minute' : ' minutes') + ' of voice. Click a line to jump the replay there; it plays with the voice. Transcribed automatically, so check anything important against the recording.';
+      const taskAt = (t) => { const k = tasks.filter((x) => x.start <= t).pop(); return k ? (k.id === 'practice' ? 'Practice' : 'Task ' + (k.index + 1)) : ''; };
+      list.innerHTML = said.map((x, i) => `<div data-t="${x.t}" data-i="${i}"><time>${fmt(x.t - startT)}</time><span><span class="small">${esc(taskAt(x.t))}</span> ${esc(x.text)}</span></div>`).join('');
+      list.querySelectorAll('div[data-t]').forEach((r) => r.addEventListener('click', () => { player.seek(Number(r.dataset.t)); $('stage-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    } else {
+      note.textContent = 'About ' + mins + (mins === 1 ? ' minute' : ' minutes') + ' of voice. Press Play on the replay to hear it in time with what they did, or transcribe it to read it here and under each task.';
+      list.style.display = 'none';
+    }
+    const transcribe = async (btn) => {
+      btn.disabled = true; btn.textContent = 'Transcribing… (about a minute)';
+      const r = await fetch('/api/transcribe?key=' + encodeURIComponent(key) + '&sid=' + encodeURIComponent(id), { method: 'POST' });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        btn.disabled = false; btn.textContent = 'Transcribe the recording';
+        note.textContent = j.error === 'no-openai-key' ? 'Transcribing needs an OpenAI key: add OPENAI_API_KEY in Vercel (Settings › Environment Variables), then redeploy.' : 'Transcribing didn’t work: ' + (j.detail || j.error || r.status);
+        return;
+      }
+      showDetail(id);
+    };
+    if ($('do-tr')) $('do-tr').addEventListener('click', (e) => transcribe(e.target));
+    if ($('re-tr')) $('re-tr').addEventListener('click', (e) => { if (confirm('Transcribe this recording again?')) transcribe(e.target); });
+    $('dl-audio').addEventListener('click', async (e) => {
+      e.target.disabled = true; e.target.textContent = 'Preparing…';
+      const parts = await Promise.all(session.audio.map((f) => fetch(f.url).then((r) => r.blob())));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type: parts[0].type || 'audio/webm' }));
+      a.download = 'dacy-test-' + id + '.' + session.audio[0].name.split('.').pop(); a.click();
+      e.target.disabled = false; e.target.textContent = 'Download the recording';
+    });
+    if ($('dl-text')) $('dl-text').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([said.map((x) => '[' + fmt(x.t - startT) + '] ' + x.text).join('\n')], { type: 'text/plain' }));
+      a.download = 'dacy-test-' + id + '-transcript.txt'; a.click();
+    });
+  }
   // ---------- heatmaps ----------
   function statesOf(t) {
     const out = [{ t: t.start, key: t.startScreen, state: t.startState }];
@@ -268,7 +338,7 @@
   }
 
   // ---------- replay ----------
-  function makePlayer(wrap, logEl, ev, meta, audioFiles) {
+  function makePlayer(wrap, logEl, ev, meta, audioFiles, said) {
     const vw = meta.vw || 1440, vh = meta.vh || 900;
     const width = Math.max(320, wrap.clientWidth - 20);
     const holder = document.createElement('div'); wrap.appendChild(holder);
@@ -282,6 +352,7 @@
     const scrolls = ev.filter((e) => e.type === 'scroll' && e.label === 'MAIN');
     const starts = ev.filter((e) => e.type === 'task-start'), ends = ev.filter((e) => e.type === 'task-end');
     const cmts = ev.filter((e) => e.type === 'comment');
+    const cap = document.createElement('div'); cap.className = 'caption'; stage.appendChild(cap);
     const pinLayer = document.createElement('div'); pinLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:4'; stage.appendChild(pinLayer);
     const first = starts.length ? starts[0].t : (ev[0] ? ev[0].t : 0);
     const last = ev.length ? ev[ev.length - 1].t : 0;
@@ -296,11 +367,7 @@
     const audio = document.createElement('audio'); audio.controls = false; audio.preload = 'auto'; wrap.appendChild(audio);
     const note = document.createElement('p'); note.className = 'small'; note.style.color = '#ccc'; note.style.margin = '6px 0 0'; wrap.appendChild(note);
     // audio: join the parts, and map audio time to session time (pauses stop both)
-    const aStart = (ev.find((e) => e.type === 'audio-start') || {}).t;
-    const pauses = []; let p0 = null;
-    for (const e of ev) { if (e.type === 'pause') p0 = e.t; if (e.type === 'resume' && p0 != null) { pauses.push([p0, e.t]); p0 = null; } }
-    const t2a = (t) => { let a = t - aStart; for (const [s, e] of pauses) if (t > s) a -= Math.min(t, e) - s; return a; };
-    const a2t = (a) => { let t = aStart + a; for (const [s, e] of pauses) if (t > s) t += e - s; return t; };
+    const { aStart, t2a, a2t } = audioClock(ev);
     let hasAudio = false;
     if (audioFiles.length && aStart != null) {
       note.textContent = 'Loading the voice recording…';
@@ -349,6 +416,10 @@
         if (ci > lastClick && ci >= 0 && t - clicks[ci].t < 700) { const r = document.createElement('div'); r.className = 'ripple'; r.style.left = clicks[ci].x * scale + 'px'; r.style.top = clicks[ci].y * scale + 'px'; if (!clicks[ci].hit) r.style.borderColor = '#ff9800'; stage.appendChild(r); setTimeout(() => r.remove(), 800); }
         lastClick = ci;
       }
+      const sp = (said || []).filter((x) => x.t <= t && x.end + 800 >= t).pop();
+      cap.textContent = sp ? sp.text : ''; cap.style.display = sp ? 'block' : 'none';
+      const saidRows = document.querySelectorAll('#said div[data-t]');
+      if (saidRows.length) { const si = (said || []).indexOf(sp); saidRows.forEach((r, i) => r.classList.toggle('cur', i === si)); }
       sl.value = t; tm.textContent = fmt(t - first) + ' / ' + fmt(last - first);
       const li = idx(items, t);
       logRows.forEach((r, i) => r.classList.toggle('cur', i === li));

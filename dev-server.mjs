@@ -23,6 +23,15 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ ok: true }));
   }
+  if (url.pathname === '/api/transcribe' && req.method === 'POST') {
+    // Locally there's no OpenAI call: write a fake transcript so the admin page can be tried.
+    if (url.searchParams.get('key') !== KEY) { res.writeHead(401); return res.end('{"error":"key"}'); }
+    const sid = safe(url.searchParams.get('sid'));
+    const t = { made: new Date().toISOString(), model: 'local-fake', text: 'Okay so the delivery, I think that is on Home. Receive. Done.', segments: [{ start: 2000, end: 5000, text: 'Okay so the delivery, I think that is on Home.' }, { start: 6000, end: 8000, text: 'Receive. Done.' }, { start: 15000, end: 19000, text: 'Ordering, where would that be? Order sheet.' }] };
+    fs.writeFileSync(path.join(DATA, sid, 'transcript.json'), JSON.stringify(t));
+    res.writeHead(200, { 'content-type': 'application/json' });
+    return res.end(JSON.stringify(t));
+  }
   if (url.pathname === '/api/delete' && req.method === 'POST') {
     if (url.searchParams.get('key') !== KEY) { res.writeHead(401); return res.end('{"error":"key"}'); }
     const sid = safe(url.searchParams.get('sid'));
@@ -35,7 +44,7 @@ http.createServer(async (req, res) => {
     if (url.searchParams.get('key') !== KEY) { res.writeHead(401); return res.end('{"error":"key"}'); }
     const out = {};
     if (fs.existsSync(DATA)) for (const sid of fs.readdirSync(DATA)) {
-      out[sid] = fs.readdirSync(path.join(DATA, sid)).map((f) => ({ name: f, url: '/.data/' + sid + '/' + f, size: fs.statSync(path.join(DATA, sid, f)).size }));
+      out[sid] = fs.readdirSync(path.join(DATA, sid)).map((f) => ({ name: f, url: '/.data/' + sid + '/' + f, size: fs.statSync(path.join(DATA, sid, f)).size, at: fs.statSync(path.join(DATA, sid, f)).mtime }));
     }
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ sessions: out }));

@@ -1,8 +1,30 @@
 {
   "outputDirectory": "public",
   "cleanUrls": true,
-  "rewrites": [{ "source": "/admin", "destination": "/results" }],
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/results"
+    }
+  ],
   "headers": [
-    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }, { "key": "Permissions-Policy", "value": "microphone=(self), camera=()" }] }
-  ]
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self), camera=()"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/transcribe.js": {
+      "maxDuration": 300
+    }
+  }
 }

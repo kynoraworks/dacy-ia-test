@@ -15,7 +15,7 @@ export async function GET(request) {
       if (!sid || !file) continue;
       // Files are stored with a random suffix: events-0001-AbC123.json -> events-0001.json
       const name = file.replace(/-[A-Za-z0-9]{20,}(\.\w+)$/, '$1');
-      (sessions[sid] = sessions[sid] || []).push({ name, url: b.url, size: b.size });
+      (sessions[sid] = sessions[sid] || []).push({ name, url: b.url, size: b.size, at: b.uploadedAt });
     }
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
