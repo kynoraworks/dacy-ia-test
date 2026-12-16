@@ -40,7 +40,7 @@ window.TEST = {
     {
       id: 'payroll', title: 'Get hours to payroll',
       ask: 'It’s the end of the week. Get this week’s staff hours to payroll.',
-      budget: 5, expected: 'Operations › Schedule › Timesheets › Send to payroll › Approve and send',
+      budget: 5, expected: 'Operations › Schedule › Timesheets › Export for payroll › Approve and export',
       done: (s, toasts) => toasts.some((t) => /Sent to payroll|Payroll exported/.test(t))
     },
     {
