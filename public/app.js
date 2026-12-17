@@ -97,19 +97,28 @@
   function showMic() {
     const m = $('mic'); m.hidden = false;
     if (!stream) { m.classList.add('none'); $('mic-text').textContent = 'Voice not recorded'; $('pause').hidden = true; $('wave').hidden = true; return; }
-    $('wave').dataset.color = '#F07A45'; waves.add($('wave'));
+    $('wave').dataset.color = '#F0643F'; waves.add($('wave'));
+    const recStarted = Date.now(); let pausedMs = 0, pausedAt = 0;
+    setInterval(() => {
+      if (paused) { if (!pausedAt) pausedAt = Date.now(); $('mic-text').textContent = 'Paused'; return; }
+      if (pausedAt) { pausedMs += Date.now() - pausedAt; pausedAt = 0; }
+      const sec = Math.floor((Date.now() - recStarted - pausedMs) / 1000);
+      $('mic-text').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    }, 500);
   }
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
   $('pause').addEventListener('click', () => {
     if (!paused) {
       log('pause'); flush(); paused = true;
       if (rec && rec.state === 'recording') rec.pause();
-      $('pause').textContent = 'Resume'; $('pause').setAttribute('aria-label', 'Resume recording');
+      $('pause').innerHTML = ICON_PLAY; $('pause').setAttribute('aria-label', 'Resume recording');
       $('mic').classList.add('off'); $('mic-text').textContent = 'Paused';
     } else {
       paused = false; log('resume');
       if (rec && rec.state === 'paused') rec.resume();
-      $('pause').textContent = 'Pause'; $('pause').setAttribute('aria-label', 'Pause recording');
-      $('mic').classList.remove('off'); $('mic-text').textContent = 'Recording your voice';
+      $('pause').innerHTML = ICON_PAUSE; $('pause').setAttribute('aria-label', 'Pause recording');
+      $('mic').classList.remove('off');
     }
   });
 
@@ -226,52 +235,69 @@
 
   // ---------- step cards ----------
   const ov = $('ov'), card = $('ov-card');
-  function show(html, focusSel) {
+  function show(html, focusSel, isPage) {
     $('task').hidden = true; $('acts').hidden = true; $('t-ok').textContent = '';
     $('app').setAttribute('aria-hidden', 'true');
     ov.hidden = false;
+    ov.classList.toggle('page', !!isPage);
     card.innerHTML = html;
     const f = card.querySelector(focusSel || 'h1, h2');
     if (f) { f.setAttribute('tabindex', '-1'); f.focus(); }
   }
+  const LOGO = $('bar').querySelector('.logo').outerHTML;
+  const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  const STEPS = ['You', 'Mic', 'Practice', 'Tasks'];
+  const steps = (n) => '<ol class="steps" aria-label="Step ' + n + ' of 4">' + STEPS.map((x, i) => '<li class="' + (i + 1 < n ? 'done' : i + 1 === n ? 'now' : '') + '"' + (i + 1 === n ? ' aria-current="step"' : '') + '>' + (i + 1) + ' ' + x + '</li>').join('') + '</ol>';
+  const dots = (i) => '<span class="dots" aria-hidden="true">' + T.tasks.map((_, k) => '<i class="' + (k < i ? 'on' : k === i ? 'now' : '') + '"></i>').join('') + '</span>';
+  const page = (meta, body, foot) => `<div class="pg-head"><div class="pg-brand">${LOGO}<span class="tag">Prototype test</span></div><span class="pg-meta">${meta || ''}</span></div>${body}${foot ? '<div class="pg-foot">' + foot + '</div>' : ''}`;
+  const split = (left, right) => `<div class="pg-main"><section class="pg-left">${left}</section><section class="pg-right">${right}</section></div>`;
   function hideOv() { ov.hidden = true; $('app').removeAttribute('aria-hidden'); }
 
   function welcome() {
-    show(`
-      <div class="kicker">${esc(T.owner)} · about 20 minutes</div>
-      <h1 id="ov-title">Help us test the new Dacy</h1>
-      <p>You’ll try ${T.tasks.length} everyday jobs in a clickable prototype of the new navigation. It’s a grey sketch: no colours or real data, and some buttons only show a message.</p>
-      <p>We’re testing the design, not you. If you get lost, that tells us what to fix.</p>
-      <p><strong>While you do the tasks we record</strong></p>
-      <ul>
-        <li>your voice, through the microphone</li>
-        <li>where you click and move the mouse, and what you type into the prototype</li>
-        <li>how long each task takes, your comments and your answers</li>
-      </ul>
-      <p class="small">No camera, and nothing outside this page. You can pause at any time. ${esc(T.keep)}</p>
-      <div class="who"><label><span class="lab">Your name <span class="small">(optional)</span></span><input id="who-name" autocomplete="name" value="${esc(new URLSearchParams(location.search).get('who') || '')}"></label><label><span class="lab">Your role</span><select id="who-role"><option>Owner</option><option>General or site manager</option><option>Head chef or kitchen</option><option>Front of house</option><option>Bookkeeper or finance</option><option>Other</option></select></label></div>
+    const roles = (T.roles || ['Owner', 'Manager', 'Staff', 'Other']).map((r) => `<option>${esc(r)}</option>`).join('');
+    const ico = {
+      mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+      click: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg>',
+      note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>'
+    };
+    show(page('About 20 minutes', split(`
+      <div class="kicker">${esc(T.kicker || T.owner)}</div>
+      <h1 id="ov-title">${esc(T.headline || 'Help us test the new design.')}</h1>
+      <p class="lead">You’ll try ${T.tasks.length} everyday jobs in a clickable wireframe. It’s plain and grey on purpose: we’re only testing where things live, not how they look.</p>
+      <div class="rec3">
+        <div>${ico.mic}<b>Your voice</b><span>Talk out loud as you go</span></div>
+        <div>${ico.click}<b>Your clicks</b><span>Only inside this page</span></div>
+        <div>${ico.note}<b>Your answers</b><span>Comments and ratings</span></div>
+      </div>
+      <p class="small">No camera, nothing outside this page, and you can pause any time. ${esc(T.keep)}</p>`, `
+      ${steps(1)}
+      <h2>Who’s testing?</h2>
+      <label class="field-l"><span class="row">Your name <span class="opt">Optional</span></span><input id="who-name" autocomplete="name" value="${esc(new URLSearchParams(location.search).get('who') || '')}"></label>
+      <label class="field-l">Your role<select id="who-role">${roles}</select></label>
       <label class="check"><input type="checkbox" id="agree"> <span>I’m happy for ${esc(T.owner)} to record this session.</span></label>
-      <div class="krow"><button class="kp verm" id="go" disabled>Continue</button></div>`);
+      <button class="kp verm lg block" id="go" disabled>Continue ${ARROW}</button>`), 'We’re testing the design, not you. Getting lost tells us what to fix.'), '#ov-title', true);
     $('agree').addEventListener('change', (e) => { $('go').disabled = !e.target.checked; });
     $('go').addEventListener('click', () => { who = { name: $('who-name').value.trim(), role: $('who-role').value }; log('consent', { agreed: true, ua: navigator.userAgent, who }); micStep(); });
   }
   let who = { name: '', role: '' };
 
   async function micStep() {
-    show(`
-      <div class="kicker">Step 1 of 3 · Microphone</div>
-      <h2 id="ov-title">Turn on your microphone</h2>
-      <p>Please talk out loud the whole way through: what you’re looking for, what you expect, what surprises you. It’s the most useful part.</p>
-      <p>Your browser will ask to use the microphone. Choose <strong>Allow</strong>, then say a few words.</p>
-      <div class="recbox"><span class="mic-dot" aria-hidden="true"></span><canvas id="bigwave" height="40" aria-hidden="true"></canvas></div>
-      <p class="small" id="mic-msg" role="status">Waiting for permission…</p>
-      <div class="krow"><button class="kp outline" id="nomic">Continue without voice</button><button class="kp verm" id="ok" disabled>I can see it moving</button></div>`);
+    show(page('Step 2 of 4', split(`
+      <div class="kicker">Microphone</div>
+      <h1 id="ov-title">Think out loud.</h1>
+      <p class="lead">Say what you’re looking for, what you expect and what surprises you. It’s the most useful part of the test.</p>
+      <ol class="numlist"><li data-n="01"><span>Your browser asks to use the microphone. Choose <strong>Allow</strong>.</span></li><li data-n="02"><span>Say a few words and watch the bars move.</span></li></ol>`, `
+      ${steps(2)}
+      <div class="recbox"><div class="recbox-top"><span><span class="mic-dot" aria-hidden="true"></span><span id="rec-state">Waiting for permission</span></span></div><canvas id="bigwave" height="72" aria-hidden="true"></canvas></div>
+      <p class="status" id="mic-msg" role="status">Choose Allow when your browser asks.</p>
+      <div class="stack"><button class="kp verm lg block" id="ok" disabled>I can see it moving</button><button class="kp link" id="nomic">Continue without voice</button></div>`), 'Mic blocked? Allow it from the icon in the address bar, then reload.'), '#ov-title', true);
     $('nomic').addEventListener('click', () => { log('mic-skipped'); howItWorks(); });
     $('ok').addEventListener('click', howItWorks);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('mic-msg').textContent = 'This browser can’t record audio. You can type your thoughts as comments instead.'; return; }
     const ok = await askMic();
-    if (ok) { $('mic-msg').textContent = 'Microphone on. The bars move when you speak.'; $('ok').disabled = false; $('bigwave').dataset.color = '#F07A45'; waves.add($('bigwave')); }
-    else $('mic-msg').textContent = 'The microphone is blocked. Allow it from the icon in the address bar and reload, or continue without voice and type comments instead.';
+    if (ok) { $('rec-state').textContent = 'Listening'; $('mic-msg').classList.add('good'); $('mic-msg').innerHTML = TICK + '<span>Microphone on. The bars move when you speak.</span>'; $('ok').disabled = false; $('bigwave').dataset.color = '#F0643F'; waves.add($('bigwave')); }
+    else { $('rec-state').textContent = 'Blocked'; $('mic-msg').textContent = 'The microphone is blocked. Allow it from the icon in the address bar and reload, or continue without voice and type comments instead.'; }
   }
 
   function howItWorks() {
@@ -282,32 +308,31 @@
       startAudio();
       showMic();
     }
-    show(`
-      <div class="kicker">Step 2 of 3 · How it works</div>
-      <h2 id="ov-title">How each task works</h2>
-      <p>${esc(T.intro)}</p>
-      <ul>
-        <li>Your task sits in the bar at the top. The prototype is everything underneath.</li>
-        <li>Press <strong>Done</strong> when you think you’ve finished. Some tasks finish on their own.</li>
-        <li>Press <strong>I’m stuck</strong> if you can’t find it. That helps us too.</li>
-        <li>Press <strong>Comment</strong> (or the C key) and click anywhere to pin a note, like in Figma. Or just say it out loud.</li>
-      </ul>
-      <p>${stream ? 'The <strong>Recording your voice</strong> pill at the top right shows the microphone is on. You can pause it any time.' : 'Your voice isn’t being recorded, so comments are the best way to tell us what you think.'}</p>
-      <p>First, a practice task. It doesn’t count.</p>
-      <div class="krow"><button class="kp verm" id="go">Start the practice task</button></div>`);
+    show(page('Step 3 of 4', split(`
+      <div class="kicker">How it works</div>
+      <h1 id="ov-title">One task at a time.</h1>
+      <p class="lead">${esc(T.intro)}</p>`, `
+      ${steps(3)}
+      <ol class="numlist">
+        <li data-n="01"><span>Your task sits in the bar at the top. The prototype is everything underneath.</span></li>
+        <li data-n="02"><span>Press <strong>Done</strong> when you think you’ve finished. Some tasks finish on their own.</span></li>
+        <li data-n="03"><span>Press <strong>I’m stuck</strong> if you can’t find it. That helps us too.</span></li>
+        <li data-n="04"><span>Press <strong>Comment</strong> (or C) and click anywhere to pin a note. Or just say it out loud.</span></li>
+      </ol>
+      <p class="small">${stream ? 'The dark pill at the top right shows the microphone is on. You can pause it any time.' : 'Your voice isn’t being recorded, so comments are the best way to tell us what you think.'} First, a practice task. It doesn’t count.</p>
+      <button class="kp verm lg block" id="go">Start the practice task ${ARROW}</button>`)), '#ov-title', true);
     $('go').addEventListener('click', () => runTask(T.practice, -1));
   }
 
   // ---------- running a task ----------
-  let doneTimer = null;
+  let doneTimer = null, taskStartedAt = 0, triedCount = 0;
   // Each task is shown big in the middle first, then moves into the bar when they start.
   function runTask(t, i) {
     show(`
-      <div class="kicker">${i < 0 ? 'Practice task' : 'Task ' + (i + 1) + ' of ' + T.tasks.length}</div>
-      <h2 class="t-big" id="ov-title">${esc(t.title)}</h2>
+      <div class="head-row sb"><span class="kicker">${i < 0 ? 'Practice task' : 'Task ' + (i + 1) + ' of ' + T.tasks.length}</span>${i < 0 ? '' : dots(i)}</div>
+      <h1 class="t-big" id="ov-title">${esc(t.title)}</h1>
       <p class="ask-big">${esc(t.ask)}</p>
-      <p class="small">It stays in the bar at the top while you work. You start on Home.</p>
-      <div class="krow"><button class="kp verm" id="begin">Start task</button></div>`);
+      <div class="krow split"><span class="small">You start on Home. The task stays in the bar at the top while you work.</span><button class="kp verm lg" id="begin">Start task ${ARROW}</button></div>`);
     card.classList.add('task-intro');
     $('begin').addEventListener('click', () => {
       card.classList.add('fly');
@@ -316,12 +341,14 @@
     $('begin').focus();
   }
   function beginTask(t, i) {
-    task = t; taskIndex = i; toasts = []; screens = [];
+    task = t; taskIndex = i; toasts = []; screens = []; taskStartedAt = now();
     resetPrototype();
     screens.push(screenKey(rt.inst.state));
     hideOv();
     $('task').hidden = false; $('acts').hidden = false;
-    $('t-step').textContent = i < 0 ? 'Practice' : 'Task ' + (i + 1) + ' of ' + T.tasks.length;
+    $('t-step').textContent = i < 0 ? 'Practice' : (i + 1) + ' / ' + T.tasks.length;
+    $('t-step').hidden = i < 0;
+    $('t-step').setAttribute('aria-label', i < 0 ? 'Practice task' : 'Task ' + (i + 1) + ' of ' + T.tasks.length);
     $('t-title').textContent = t.title;
     $('t-ask').textContent = t.ask;
     $('t-ok').textContent = '';
@@ -336,7 +363,7 @@
     try { ok = task.done(rt.inst.state, toasts, screens); } catch (e) { ok = false; }
     if (ok) {
       log('task-auto-done', { task: task.id });
-      $('t-ok').textContent = '✓ Done';
+      $('t-ok').innerHTML = TICK.replace('<svg', '<svg width="14" height="14"') + 'Done';
       $('done').disabled = true; $('stuck').disabled = true;
       doneTimer = setTimeout(() => endTask('completed'), 1400);
     }
@@ -348,6 +375,7 @@
     let detected = null;
     if (t.done) { try { detected = !!t.done(rt.inst.state, toasts, screens); } catch (e) { detected = false; } }
     const result = outcome === 'said-done' && t.done ? (detected ? 'completed' : 'said done, not finished') : outcome;
+    if (t.id !== 'practice') triedCount++;
     log('task-end', { task: t.id, outcome: result, screens: screens.slice(), toasts: toasts.slice() });
     task = null;
     flush();
@@ -358,17 +386,18 @@
 
   function rate(t, result) {
     const practice = t.id === 'practice';
-    const label = result === 'completed' ? 'Done.' : result === 'gave up' ? 'Skipped, and that’s useful.' : 'Thanks.';
+    const chip = result === 'completed' ? `<span class="chip-ok">${TICK}${practice ? 'Practice done' : 'Task ' + (taskIndex + 1) + ' done'}</span>` : `<span class="chip-ok no">${result === 'gave up' ? 'Skipped, and that’s useful' : 'Thanks'}</span>`;
+    const secs = Math.max(0, Math.round((now() - taskStartedAt) / 1000));
     const scale = [1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" data-n="${n}" aria-pressed="false" aria-label="${n}${n === 1 ? ', very hard' : n === 7 ? ', very easy' : ''}">${n}</button>`).join('');
     show(`
-      <div class="kicker">${practice ? 'Practice' : 'Task ' + (taskIndex + 1) + ' of ' + T.tasks.length}</div>
-      <h2 id="ov-title">${label} How easy was that?</h2>
+      <div class="head-row">${chip}<span class="small mono">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span></div>
+      <h2 id="ov-title">How easy was that?</h2>
       <div>
         <div class="scale" role="group" aria-label="Ease, 1 very hard to 7 very easy">${scale}</div>
         <div class="scale-ends"><span>Very hard</span><span>Very easy</span></div>
       </div>
-      <div><label class="q" for="why">Anything that surprised you? <span class="small">Optional, or just say it out loud.</span></label><textarea class="field" id="why"></textarea></div>
-      <div class="krow"><button class="kp verm" id="next" disabled>${practice ? 'Start the real tasks' : taskIndex + 1 < T.tasks.length ? 'Next task' : 'Last few questions'}</button></div>`);
+      <div><label class="q" for="why">Anything that surprised you? <span class="small" style="display:block;font-weight:400;margin-top:2px">Optional. You can also just say it out loud.</span></label><textarea class="field" id="why"></textarea></div>
+      <div class="krow"><button class="kp verm lg" id="next" disabled>${practice ? 'Start the real tasks' : taskIndex + 1 < T.tasks.length ? 'Next task' : 'Last few questions'} ${ARROW}</button></div>`);
     let n = 0;
     card.querySelectorAll('.scale button').forEach((b) => b.addEventListener('click', () => {
       n = Number(b.dataset.n);
@@ -384,19 +413,20 @@
 
   function afterQuestions() {
     const qs = T.after.map((q, i) => `<div><label class="q" for="a${i}">${esc(q)}</label><textarea class="field" id="a${i}"></textarea></div>`).join('');
-    show(`
-      <div class="kicker">Step 3 of 3 · Your view</div>
-      <h2 id="ov-title">Four last questions</h2>
-      <p class="small">Type or say your answers, whichever is easier. ${stream ? 'The microphone is still on.' : ''}</p>
-      ${qs}
-      <div class="krow"><button class="kp verm" id="fin">Finish</button></div>`);
+    const nWord = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][T.after.length];
+    show(page('Last step', split(`
+      <div class="kicker">Your view</div>
+      <h1 id="ov-title">${T.after.length === 1 ? 'One last question.' : nWord ? nWord + ' last questions.' : 'Last few questions.'}</h1>
+      <p class="lead">Type or say your answers, whichever is easier.${stream ? ' The microphone is still on.' : ''}</p>`, `
+      <div class="qs">${qs}</div>
+      <button class="kp verm lg block" id="fin">Finish ${ARROW}</button>`)), '#ov-title', true);
     $('fin').addEventListener('click', finish);
   }
 
   async function finish() {
     T.after.forEach((q, i) => log('answer', { question: q, text: $('a' + i).value.trim() }));
     log('end', { audioStart, comments: comments.length });
-    show(`<h2 id="ov-title">Saving your session…</h2><p role="status">Please keep this tab open for a few seconds.</p>`);
+    show(page('', `<div class="thanks"><h1 id="ov-title">Saving your session…</h1><p role="status">Please keep this tab open for a few seconds.</p></div>`), '#ov-title', true);
     await stopAudio();
     if (stream) stream.getTracks().forEach((x) => x.stop());
     $('mic').hidden = true;
@@ -405,8 +435,10 @@
     while (uploads > 0 && Date.now() - started < 60000) await new Promise((r) => setTimeout(r, 400));
     live = false;
     await save('done.json', JSON.stringify({ finished: new Date().toISOString(), failed }));
-    show(`<div class="kicker">${esc(T.owner)}</div><h1 id="ov-title">All done. Thank you!</h1>
-      <p>${failed ? 'Some parts didn’t upload (' + failed + '). Please let ' + esc(T.owner) + ' know.' : 'Everything is saved. You can close this tab.'}</p>`);
+    const mins = Math.max(1, Math.round(now() / 60000));
+    show(page('', `<div class="thanks"><span class="tick" style="color:#fff">${TICK}</span><h1 id="ov-title">Thank you${who.name ? ', ' + esc(who.name.split(' ')[0]) : ''}.</h1>
+      <p>${failed ? 'Some parts didn’t upload (' + failed + '). Please let ' + esc(T.owner) + ' know.' : 'Everything is saved. You can close this tab. We’ll use what you showed us to fix the design.'}</p>
+      <div class="tally"><span><b>${triedCount}</b>tasks tried</span><span><b>${mins} min</b>of your time</span><span><b>${comments.length}</b>${comments.length === 1 ? 'comment' : 'comments'} left</span></div></div>`), '#ov-title', true);
   }
 
   // ---------- start ----------

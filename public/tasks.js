@@ -5,6 +5,9 @@ window.TEST = {
   title: 'Dacy: new navigation test',
   persona: 'owner',
   owner: 'Kynora',
+  kicker: 'Dacy · new navigation',
+  headline: 'Help us test the new Dacy.',
+  roles: ['Owner', 'General or site manager', 'Head chef or kitchen', 'Front of house', 'Bookkeeper or finance', 'Other'],
   keep: 'We keep the recordings only until we’ve reviewed them, then delete them.',
   intro: 'You’re the owner of Ember & Oak Islington. Each task starts on Home. Talk out loud as you go: what you’re looking for, what you expect, what surprises you. There are no wrong answers. If you get stuck, that tells us something is wrong with the design, not with you.',
   practice: {

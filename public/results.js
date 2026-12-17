@@ -82,6 +82,9 @@
     return '<span class="rp meh">' + esc(o || 'Not finished') + '</span>';
   }
 
+  const ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+  const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+
   // ---------- list ----------
   async function showList() {
     $('login').hidden = true; $('detail').hidden = true; $('list').hidden = false; $('logout').hidden = false;
@@ -89,21 +92,38 @@
     let data;
     try { data = await api('/api/sessions?key=' + encodeURIComponent(key)); } catch (e) { sessionStorage.removeItem('rk'); $('list').hidden = true; $('login').hidden = false; $('login-msg').textContent = e.message === 'key' ? 'That password didn’t work.' : /^storage/.test(e.message) ? 'The password is right, but the storage isn’t set up: connect a Blob store to this project in Vercel, then redeploy. (' + e.message.slice(9, 160) + ')' : 'Couldn’t load sessions.'; return; }
     const ids = Object.keys(data.sessions || {}).sort().reverse();
-    const head = `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0">Sessions</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="b" href="/?run=test" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Try the test yourself</a><a class="b" href="/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open the link you’ll send</a>${ids.length ? '<button class="b" id="del-all" style="color:#B71C1C">Delete all sessions</button>' : ''}</div></div>
-      <p class="small" style="margin:10px 0 0">Each visit to the test starts a fresh session, so there’s nothing to reset before sending it. “Try the test yourself” marks your run as a test run; delete it here when you’re done.</p></div>`;
-    if (!ids.length) { $('list').innerHTML = head + '<div class="panel"><h2>No sessions yet</h2><p>Once someone takes the test, their session shows here.</p></div>'; return; }
+    const head = `<div class="page-head"><div><h1>Sessions</h1><p class="sub">Every visit to the link starts a new session. Delete your own test runs before you share it.</p></div>
+      <div class="acts"><a class="b" href="/?run=test" target="_blank" rel="noopener">Try it yourself</a><button class="b pri" id="copy-link">${ICON_LINK}Copy test link</button>${ids.length ? '<button class="b ghost danger" id="del-all">Delete all</button>' : ''}</div></div>`;
+    if (!ids.length) { $('list').innerHTML = head + '<div class="panel empty"><h2>No sessions yet</h2><p class="small">Once someone takes the test, their session shows here.</p></div>'; wireCopy(); return; }
+    const metas = {};
     const rows = await Promise.all(ids.map(async (id) => {
       const files = data.sessions[id];
       const meta = await fetchJson(files.find((f) => f.name === 'meta.json'));
       const done = files.some((f) => f.name === 'done.json');
       const audio = files.filter((f) => /^audio-/.test(f.name));
       const mb = files.reduce((a, f) => a + (f.size || 0), 0) / 1e6;
-      return `<tr><td><button class="b" data-id="${esc(id)}">Open</button></td><td>${esc(meta && meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}</td><td>${esc(meta && meta.who ? [meta.who.name, meta.who.role].filter(Boolean).join(' · ') : '')}</td><td>${done ? '<span class="rp ok">Finished</span>' : '<span class="rp meh">Not finished</span>'}${meta && meta.testRun ? ' <span class="rp">Test run</span>' : ''}</td><td>${meta && meta.mic ? 'Yes · ' + audio.length + ' parts' : 'No'}</td><td>${esc(meta ? meta.vw + '×' + meta.vh : '')}</td><td class="num">${mb.toFixed(1)} MB</td><td><button class="b" data-del="${esc(id)}" style="color:#B71C1C">Delete</button></td></tr>`;
+      metas[id] = { meta, done };
+      const name = meta && meta.who && meta.who.name ? meta.who.name : (meta && meta.testRun ? 'You' : 'No name');
+      const role = meta && meta.testRun ? 'Test run' : (meta && meta.who && meta.who.role) || '';
+      const status = meta && meta.testRun ? '<span class="rp">Test run</span>' : done ? '<span class="rp ok">Finished</span>' : '<span class="rp meh">Not finished</span>';
+      return `<tr><td><div class="who"><b>${esc(name)}</b><span>${esc(role)}</span></div></td><td>${esc(meta && meta.started ? new Date(meta.started).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : id)}</td><td>${status}</td><td>${meta && meta.mic ? 'Recorded' : '<span class="muted">No mic</span>'}</td><td class="mono">${esc(meta ? meta.vw + ' × ' + meta.vh : '')}</td><td class="num mono">${mb.toFixed(1)} MB</td><td class="num"><span class="row-acts"><button class="b sm ink" data-id="${esc(id)}">Open</button><button class="b sm ghost danger" data-del="${esc(id)}">Delete</button></span></td></tr>`;
     }));
-    $('list').innerHTML = head + `<div class="panel"><table><thead><tr><th></th><th>Started</th><th>Who</th><th>Status</th><th>Voice</th><th>Screen</th><th class="num">Size</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    const all = Object.values(metas), real = all.filter((x) => !(x.meta && x.meta.testRun));
+    const tiles = `<div class="tiles"><div class="tile"><div class="k">Sessions</div><div class="v">${real.length}</div><div class="n">not counting test runs</div></div><div class="tile"><div class="k">Finished</div><div class="v">${real.filter((x) => x.done).length}</div><div class="n">reached the end</div></div><div class="tile"><div class="k">Not finished</div><div class="v">${real.filter((x) => !x.done).length}</div><div class="n">still going, or left early</div></div><div class="tile"><div class="k">Test runs</div><div class="v">${all.length - real.length}</div><div class="n">${all.length - real.length ? 'delete before you share' : 'none to tidy up'}</div></div></div>`;
+    $('list').innerHTML = head + tiles + `<div class="panel flush"><table class="list"><thead><tr><th style="width:24%">Who</th><th>Started</th><th>Status</th><th>Voice</th><th>Screen</th><th class="num">Size</th><th class="num"><span class="sr">Actions</span></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    wireCopy();
     $('list').querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.id; }));
     $('list').querySelectorAll('button[data-del]').forEach((b) => b.addEventListener('click', () => removeSessions(b.dataset.del)));
     if ($('del-all')) $('del-all').addEventListener('click', () => removeSessions(null));
+  }
+
+  function wireCopy() {
+    const b = $('copy-link'); if (!b) return;
+    b.addEventListener('click', async () => {
+      const url = location.origin + '/';
+      try { await navigator.clipboard.writeText(url); b.lastChild.textContent = 'Copied'; } catch (e) { window.prompt('Copy this link', url); }
+      setTimeout(() => { b.lastChild.textContent = 'Copy test link'; }, 1800);
+    });
   }
 
   async function removeSessions(id) {
@@ -164,36 +184,36 @@
       ${t.typed.length ? '<p class="small">Typed: ' + t.typed.map((x) => '“' + esc(x.value) + '”').filter((v, i, a) => a.indexOf(v) === i).slice(-6).join(', ') + '</p>' : ''}
       </details>`).join('');
     $('detail').innerHTML = `
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="b back" id="back">← All sessions</button><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="b pri" id="for-claude" title="One file with everything Claude needs to read this session and improve the prototype">Download for Claude</button><button class="b" id="del-one" style="color:#B71C1C">Delete this session</button></span></div>
-      <div class="panel">
-        <h1>Session ${esc(meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)}${meta.who && (meta.who.name || meta.who.role) ? ' · ' + esc([meta.who.name, meta.who.role].filter(Boolean).join(', ')) : ''}</h1>
-        <p class="small">${esc(meta.ua || '')} · screen ${esc(meta.vw)}×${esc(meta.vh)} · ${meta.mic ? 'voice recorded' : 'no voice'}${session.done ? '' : ' · <strong>not finished</strong>'}</p>
-        <div class="tiles">
-          <div class="tile"><div class="k">Tasks completed</div><div class="v">${completed} of ${real.length}</div></div>
-          <div class="tile"><div class="k">Clicks vs fewest possible</div><div class="v">${totalActions} / ${totalBudget}</div></div>
-          <div class="tile"><div class="k">Section switches</div><div class="v">${totalHops}</div></div>
-          <div class="tile"><div class="k">Clicks on nothing</div><div class="v">${totalMiss}</div></div>
-          <div class="tile"><div class="k">Average ease</div><div class="v">${eases.length ? (eases.reduce((a, b) => a + b, 0) / eases.length).toFixed(1) + ' / 7' : '–'}</div></div>
-          <div class="tile"><div class="k">Comments pinned</div><div class="v">${ev.filter((e) => e.type === 'comment').length}</div></div>
-          <div class="tile"><div class="k">Length</div><div class="v">${fmt(dur)}</div></div>
-        </div>
+      <button class="b ghost back" id="back">← All sessions</button>
+      <div class="page-head">
+        <div><h1>${meta.who && meta.who.name ? esc(meta.who.name) : meta.testRun ? 'Test run' : 'Session'}${meta.who && meta.who.role ? ' <span class="muted">· ' + esc(meta.who.role) + '</span>' : ''}</h1>
+        <p class="sub">${esc(meta.started ? new Date(meta.started).toLocaleString('en-GB') : id)} · ${fmt(dur)} · screen ${esc(meta.vw)} × ${esc(meta.vh)} · ${meta.mic ? 'voice recorded' : 'no voice'}${session.done ? '' : ' · <strong>not finished</strong>'}</p></div>
+        <div class="acts"><button class="b pri" id="for-claude" title="One file with everything Claude needs to read this session and improve the prototype">${ICON_DOWN}Download for Claude</button><button class="b ghost danger" id="del-one">Delete</button></div>
       </div>
-      <div class="panel">
-        <h2>Tasks</h2>
-        <p class="small">Clicks count presses on the prototype, against the fewest clicks the task takes. Section switches count moves from one section to another (going to or from Home is free). Pauses are gaps of more than 8 seconds between clicks.</p>
-        <div style="overflow-x:auto"><table><thead><tr><th>Task</th><th>Result</th><th class="num">Time</th><th class="num">Clicks</th><th class="num">On nothing</th><th class="num">Switches</th><th class="num">Pauses</th><th class="num">Ease</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Completed</div><div class="v">${completed} <small>of ${real.length}</small></div></div>
+        <div class="tile"><div class="k">Clicks vs fewest</div><div class="v">${totalActions} <small>/ ${totalBudget}</small></div></div>
+        <div class="tile"><div class="k">Section switches</div><div class="v">${totalHops}</div></div>
+        <div class="tile"><div class="k">Clicks on nothing</div><div class="v">${totalMiss}</div></div>
+        <div class="tile"><div class="k">Average ease</div><div class="v">${eases.length ? (eases.reduce((a, b) => a + b, 0) / eases.length).toFixed(1) + ' <small>/ 7</small>' : '–'}</div></div>
+        <div class="tile"><div class="k">Comments</div><div class="v">${ev.filter((e) => e.type === 'comment').length}</div></div>
       </div>
       <div class="panel" id="voice">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">What they said</h2><div id="voice-acts" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
         <p class="small" id="voice-note" style="margin:8px 0 12px"></p>
         <div class="log" id="said" style="max-height:340px"></div>
       </div>
-      <div class="panel">
+      <div class="panel night">
         <h2>Replay</h2>
         <div class="grid2">
           <div><div class="stage-wrap" id="stage-wrap"></div></div>
           <div><h3>What happened</h3><div class="log" id="log"></div></div>
         </div>
+      </div>
+      <div class="panel">
+        <h2>Tasks</h2>
+        <p class="small">Clicks count presses on the prototype, against the fewest clicks the task takes. Section switches count moves from one section to another (going to or from Home is free). Pauses are gaps of more than 8 seconds between clicks.</p>
+        <div style="overflow-x:auto"><table><thead><tr><th>Task</th><th>Result</th><th class="num">Time</th><th class="num">Clicks</th><th class="num">On nothing</th><th class="num">Switches</th><th class="num">Pauses</th><th class="num">Ease</th><th>Comment</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
       </div>
       <div class="panel">
         <h2>Heatmaps</h2>
