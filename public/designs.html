@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dacy · design directions</title>
+<link rel="icon" href="/favicon.svg">
+<style>@font-face{font-family:Geist;src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900}@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono.woff2) format("woff2");font-weight:100 900}</style>
+<style>
+  html, body { margin: 0; height: 100%; background: #E9EDF2; font-family: Geist, system-ui, sans-serif; color: #173048; overflow: hidden; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: #fff; box-shadow: 0 1px 0 #DCE2EB; z-index: 3; transition: transform .2s; }
+  body.hide #bar { transform: translateY(-100%); }
+  #bar b { font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .seg { display: inline-flex; background: #EEF1F5; border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg button { font: 500 13px Geist, sans-serif; color: #3A4D63; background: none; border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+  .seg button.on { background: #fff; color: #173048; box-shadow: 0 1px 2px rgba(23,48,72,.12), 0 0 0 1px rgba(23,48,72,.06); }
+  .seg button kbd { font: 500 11px 'Geist Mono', monospace; color: #8A97A8; margin-right: 6px; }
+  .grow { flex: 1; }
+  .hint { font-size: 12px; color: #5B6B7F; white-space: nowrap; }
+  a.back { font-size: 13px; color: #173048; text-decoration: none; padding: 6px 10px; border-radius: 7px; box-shadow: inset 0 0 0 1px #DCE2EB; white-space: nowrap; }
+  #stage { position: fixed; top: 52px; left: 0; right: 0; bottom: 0; transition: top .2s; overflow: hidden; }
+  body.hide #stage { top: 0; }
+  #wrap { position: absolute; left: 50%; top: 50%; width: 1440px; height: 960px; transform-origin: center center; border-radius: 10px; overflow: hidden; box-shadow: 0 20px 60px -20px rgba(23,48,72,.35), 0 0 0 1px rgba(23,48,72,.08); background: #fff; }
+  #wrap iframe { width: 1440px; height: 960px; border: 0; display: block; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; background: #173048; color: #fff; font-size: 13px; padding: 9px 14px; border-radius: 9px; transition: .2s; z-index: 4; pointer-events: none; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  #show { position: fixed; top: 8px; right: 8px; z-index: 2; font: 500 12px Geist; border: 0; background: rgba(255,255,255,.9); border-radius: 7px; padding: 6px 10px; cursor: pointer; box-shadow: 0 0 0 1px #DCE2EB; display: none; }
+  body.hide #show { display: block; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <b>Dacy · design directions</b>
+  <span class="seg" id="dirs"></span>
+  <span class="seg" id="pages"></span>
+  <span class="grow"></span>
+  <span class="hint">1 2 3 switch design · H hide this bar</span>
+  <a class="back" href="/">IA test</a>
+</div>
+<button id="show">Show bar (H)</button>
+<div id="stage"><div id="wrap"><iframe id="f" title="Design"></iframe></div></div>
+<div id="toast"></div>
+<script>
+(function () {
+  var DIRS = [['1', 'The pass'], ['2', 'Soft shell'], ['3', 'Tactile minimal']];
+  var PAGES = [['home', 'Home'], ['stock', 'Stock'], ['bills', 'Buying'], ['rota', 'Schedule'], ['book', 'Table booking']];
+  var NAV = { 'Home': 'home', 'Stock': 'stock', 'Buying': 'bills', 'Schedule': 'rota', 'Table booking': 'book' };
+  var BASE = { home: 'home', ask: 'home', search: 'home', stock: 'stock', stockd: 'stock', bills: 'bills', bill: 'bills', rota: 'rota', book: 'book', bookd: 'book' };
+  var ROW = { stock: 'stockd', bills: 'bill', book: 'bookd' };
+  var st = { d: '1', s: 'home' };
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('d') && /^[123]$/.test(h.get('d'))) st.d = h.get('d');
+  if (h.get('s') && BASE[h.get('s')]) st.s = h.get('s');
+  var f = document.getElementById('f'), wrap = document.getElementById('wrap'), tt;
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 1800); }
+  function seg(el, items, cur, fn, kb) {
+    el.innerHTML = '';
+    items.forEach(function (x) { var b = document.createElement('button'); b.innerHTML = (kb ? '<kbd>' + x[0] + '</kbd>' : '') + x[1]; if (x[0] === cur) b.className = 'on'; b.onclick = function () { fn(x[0]); }; el.appendChild(b); });
+  }
+  function render() {
+    f.src = '/design-screens/d' + st.d + '/' + st.s + '.html';
+    history.replaceState(null, '', '#d=' + st.d + '&s=' + st.s);
+    seg(document.getElementById('dirs'), DIRS, st.d, function (d) { st.d = d; render(); }, true);
+    seg(document.getElementById('pages'), PAGES, BASE[st.s], function (s) { st.s = s; render(); });
+  }
+  function fit() {
+    var top = document.body.classList.contains('hide') ? 0 : 52, pad = 24;
+    var k = Math.min((innerWidth - pad * 2) / 1440, (innerHeight - top - pad * 2) / 960, 1.5);
+    wrap.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+  }
+  function key(k) {
+    if (k === '1' || k === '2' || k === '3') { st.d = k; render(); }
+    else if (k === 'h' || k === 'H') { document.body.classList.toggle('hide'); fit(); }
+    else if (k === 'Escape' && BASE[st.s] !== st.s) { st.s = BASE[st.s]; render(); }
+  }
+  addEventListener('message', function (e) {
+    var a = e.data && e.data.dacy; if (!a) return;
+    if (a.key) return key(a.key);
+    if (a.close) { st.s = BASE[st.s]; return render(); }
+    if (a.nav) { if (NAV[a.nav]) { st.s = NAV[a.nav]; render(); } else toast(a.nav + ' isn’t designed yet'); return; }
+    if (a.go) { st.s = a.go; return render(); }
+    if (a.row) { var r = ROW[BASE[st.s]]; if (r) { st.s = r; render(); } return; }
+    if (a.soon !== undefined) toast(a.soon ? a.soon + ' isn’t designed yet' : 'Not clickable in this mock-up');
+  });
+  addEventListener('keydown', function (e) { key(e.key); });
+  addEventListener('resize', fit);
+  document.getElementById('show').onclick = function () { key('h'); };
+  render(); fit();
+})();
+</script>
+</body>
+</html>
