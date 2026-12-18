@@ -428,6 +428,45 @@
 .t-w .bk.on{background:#F3F5F8;box-shadow:inset 0 -1px 0 #F3F5F8}
 .t-w .svc{background:transparent}
 .t-p .mc{height:80px;border-radius:8px}
+
+.mbody.dash{overflow:auto;padding-bottom:28px;gap:14px}
+.mbody.dash::-webkit-scrollbar{width:0}
+.kpis.dk{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.dk .kpi{min-width:0}
+.dk .kmid{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.dk .kfoot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk .kf{white-space:nowrap}
+.dk .kpc{font:500 13px 'Geist Mono',monospace;color:#5B6B7F;margin-left:6px;letter-spacing:0}
+.avst{display:flex}.avst .av{margin-left:-6px;box-shadow:0 0 0 2px #fff}.avst .av:first-child{margin-left:0}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pnl{display:flex;flex-direction:column;padding:2px 16px 12px}
+.pl{display:grid;grid-template-columns:1fr 110px 70px;align-items:center;height:38px;font-size:13.5px;box-shadow:inset 0 -1px 0 #EDF1F5}
+.pl.h{height:30px;font-size:11.5px;color:#5B6B7F}
+.pl .a{text-align:right;font:500 13.5px 'Geist Mono',monospace}.pl .c{text-align:right;font:500 12px 'Geist Mono',monospace;color:#0F7A6E}
+.pl .c.dn{color:#B42318}.pl .c.z{color:#5B6B7F}
+.pl.t{font-weight:600}.pl.t .a{font-weight:600}
+.pl.tot{box-shadow:none;height:44px;font-weight:600}.pl.tot .a{font-size:16px}
+.pl i{font-style:normal;color:#5B6B7F;font-weight:400;font-size:12px;margin-left:6px}
+.tsell{display:flex;flex-direction:column;padding:4px 16px 12px}
+.ts{display:grid;grid-template-columns:22px 1fr 120px 58px 70px;align-items:center;gap:10px;height:42px;font-size:13.5px;box-shadow:inset 0 -1px 0 #EDF1F5}
+.ts .rk{font:500 12px 'Geist Mono',monospace;color:#8A97A8}
+.ts .q,.ts .a{text-align:right;font:500 13px 'Geist Mono',monospace}.ts .q{color:#5B6B7F}
+.ts .bb{height:6px;border-radius:99px;background:#EDF1F5;overflow:hidden}.ts .bb i{display:block;height:100%;border-radius:99px;background:#1FB6A6}
+.sos{display:flex;flex-direction:column;padding:4px 16px 12px}
+.so{display:flex;align-items:center;gap:12px;padding:10px 0;box-shadow:inset 0 -1px 0 #EDF1F5}
+.so .rt{flex:1;min-width:0}.so .rt b{font-size:13.5px}.so .rt span{font-size:12px}
+.so .a{font:500 13.5px 'Geist Mono',monospace;width:76px;text-align:right}
+.trend{padding:6px 16px 12px}
+.t-c .pl,.t-c .ts,.t-c .so{box-shadow:inset 0 -1px 0 #F1F4F8}
+.t-w .pl,.t-w .ts,.t-w .so{box-shadow:inset 0 -1px 0 #F3F5F8}
+.t-w .ts .bb,.t-w .pnl{}
+.t-p .kpis.dk{grid-auto-rows:1fr}
+.t-p .kpis.dk .kpi{box-shadow:inset 1px 0 0 #E3E8EF,inset 0 1px 0 #E3E8EF}
+.t-p .kpis.dk .kpi:nth-child(5n+1){box-shadow:inset 0 1px 0 #E3E8EF}
+.t-p .kpis.dk .kpi:nth-child(-n+5){box-shadow:inset 1px 0 0 #E3E8EF}
+.t-p .kpis.dk .kpi:first-child{box-shadow:none}
+.t-w .kpis.dk{gap:8px}
+.t-c .dk .kf,.t-w .dk .kf{font-size:28px}
 .nv,.xcl,.tsrch,.smr,.tbody .tr,.bk,.tab,.xb,.mc,.shf{cursor:pointer}.nv:hover:not(.on){filter:brightness(.97)}html,body{margin:0;overflow:hidden}</style></head><body><div class="app t-p v-b"><div class="shell"><aside class="side" data-k="side">
 <div class="logo"><span class="lm">d</span><span class="lw">dacy</span><span class="bellb" data-k="bell"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><i></i></span></div>
 <div class="loc" data-k="loc"><span class="loct">E&amp;O</span><span class="locx"><span class="locl">Location</span><span class="locn">Ember &amp; Oak Islington</span></span><span class="locc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></span></div>
