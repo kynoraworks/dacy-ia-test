@@ -257,7 +257,7 @@
   }
   function prettyScreen(k) {
     const [view, tab, overlay, drawer, modal, flow] = String(k || '').split('|');
-    const name = { home: 'Home', stock: 'Stock', ordersheet: 'Order sheet', menu: 'Menu', recipes: 'Recipes', dish: 'Dish', bookings: 'Bookings', orders: 'Orders', team: 'Team', rota: 'Rota', checks: 'Checklists', compliance: 'Compliance', finance: 'Finance', reports: 'Analytics', settings: 'Settings', mywork: 'My work' }[view] || view;
+    const name = { home: 'Home', stock: 'Stock', ordersheet: 'Order sheet', menu: 'Menu', recipes: 'Recipes', dish: 'Dish', bookings: 'Table booking', menus: 'Menus', orders: 'Orders', team: 'Team', rota: 'Schedule', checks: 'Operations', compliance: 'Compliance', finance: 'Finance', reports: 'Reports', report: 'Report', settings: 'Settings', mywork: 'My work' }[view] || view;
     return [name + (tab ? ' › ' + tab : ''), overlay ? overlay + ' menu' : '', drawer ? 'drawer: ' + drawer.split(':').slice(1).join(':') : '', modal ? modal.replace('modal:', 'dialog: ') : '', flow ? flow.replace('flow:', 'flow: ') : ''].filter(Boolean).join(' · ');
   }
 

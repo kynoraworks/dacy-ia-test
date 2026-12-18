@@ -43,7 +43,7 @@ window.TEST = {
     {
       id: 'payroll', title: 'Get hours to payroll',
       ask: 'It’s the end of the week. Get this week’s staff hours to payroll.',
-      budget: 4, expected: 'Schedule › Timesheets › Export for payroll › Approve and export',
+      budget: 4, expected: 'Team › Timesheets › Export for payroll › Approve and export',
       done: (s, toasts) => toasts.some((t) => /Sent to payroll|Payroll exported/.test(t))
     },
     {
@@ -61,7 +61,7 @@ window.TEST = {
     {
       id: 'bookrules', title: 'Change a booking rule',
       ask: 'From now on, the online booking page should only take tables of up to 6 people. Change it.',
-      budget: 3, expected: 'Bookings › Booking page › Save changes',
+      budget: 3, expected: 'Table booking › Booking page › Save changes',
       done: (s, toasts) => toasts.some((t) => /Booking (settings|page) saved/.test(t))
     },
     {
