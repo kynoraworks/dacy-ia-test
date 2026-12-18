@@ -49,7 +49,7 @@ window.TEST = {
     {
       id: 'foodcost', title: 'Why food cost went up',
       ask: 'Food cost has gone up this month. Find which ingredient got more expensive, and which dishes it affects.',
-      budget: 2, expected: 'Reports › Food cost',
+      budget: 3, expected: 'Reports › Costs and profit › Food cost',
       done: (s) => s.view === 'report' && s.reportId === 'Food cost'
     },
     {

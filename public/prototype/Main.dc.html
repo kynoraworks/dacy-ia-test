@@ -690,15 +690,15 @@ const NAVG = [
   { id: 'reports', label: 'Reports', need: ['sales'] }
 ];
 const REPORTS = [
-  ['Overview', 'Overview and forecast', 'reports', 'Overview', 'The week at a glance: sales, covers, spend a head, food cost'], ['Forecast', 'Overview and forecast', 'reports', 'Forecast', 'Next week’s sales and staffing forecast, with AI insights'],
+  ['Overview', 'Overview', 'reports', 'Overview', 'The week at a glance: sales, covers, spend a head, food cost'], ['Forecast', 'Overview', 'reports', 'Forecast', 'Next week’s sales and staffing forecast, with AI insights'],
   ['Sales', 'Sales', 'reports', 'Sales', 'Sales, covers and channel mix by day and week'], ['Orders', 'Sales', 'reports', 'Orders', 'Orders by channel, hour and average value'], ['Menu performance', 'Sales', 'reports', 'Menu', 'Best sellers, best margins, slowest items'], ['Bookings', 'Sales', 'reports', 'Bookings', 'Covers, no-shows and online share'],
   ['Profit and loss', 'Costs and profit', 'finance', 'P&L', 'Sales, costs, fixed costs, royalty and VAT'], ['Fixed costs', 'Costs and profit', 'reports', 'Fixed costs', 'Rent, utilities, royalty, software: add and edit them here'], ['Food cost', 'Costs and profit', 'finance', 'Food cost', 'Food cost % over time, cost changes to review'], ['COGS by item', 'Costs and profit', 'reports', 'COGS by item', 'Cost of goods sold for each menu item'], ['COGS history', 'Costs and profit', 'reports', 'COGS history', 'How cost of goods sold moved week by week'], ['Cost revisions to review', 'Costs and profit', 'reports', 'Cost revisions', 'Price changes from bills, waiting for you to accept'],
-  ['Stock value and variance', 'Stock and waste', 'reports', 'Stock', 'Stock value, and variance at each stocktake'], ['Waste', 'Stock and waste', 'reports', 'Waste', 'Waste by reason and item, against expected prep loss'],
-  ['Spend by supplier', 'Buying', 'finance', 'Spend', 'What you spent, with whom, against last month'], ['Aged payables', 'Buying', 'reports', 'Aged payables', 'What you owe suppliers, by how overdue'],
-  ['Labour', 'Labour', 'reports', 'Labour', 'Labour % of sales, hours and gross pay per person'],
-  ['VAT return', 'Tax', 'reports', 'VAT return', 'The nine boxes for your VAT return, from sales and bills'],
-  ['Benchmarks', 'Comparisons', 'reports', 'Overview', 'You against similar UK restaurants'], ['Location comparison', 'Comparisons', 'reports', 'Locations', 'Site against site: sales, food cost, labour'],
-  ['Checklist completion', 'Operations', 'compliance', 'Reports', 'Checks on time, missed, out of range, audit scores']
+  ['Stock value and variance', 'Stock and buying', 'reports', 'Stock', 'Stock value, and variance at each stocktake'], ['Waste', 'Stock and buying', 'reports', 'Waste', 'Waste by reason and item, against expected prep loss'],
+  ['Spend by supplier', 'Stock and buying', 'finance', 'Spend', 'What you spent, with whom, against last month'], ['Aged payables', 'Stock and buying', 'reports', 'Aged payables', 'What you owe suppliers, by how overdue'],
+  ['Labour', 'Team and operations', 'reports', 'Team and operations', 'Labour % of sales, hours and gross pay per person'],
+  ['VAT return', 'Costs and profit', 'reports', 'VAT return', 'The nine boxes for your VAT return, from sales and bills'],
+  ['Benchmarks', 'Overview', 'reports', 'Overview', 'You against similar UK restaurants'], ['Location comparison', 'Overview', 'reports', 'Locations', 'Site against site: sales, food cost, labour'],
+  ['Checklist completion', 'Team and operations', 'compliance', 'Reports', 'Checks on time, missed, out of range, audit scores']
 ];
 const PARENT = { ordersheet: ['buying', 'Orders', 'Orders'], stockhist: ['stock', 'Stock list', 'Stock list'], stocktakes: ['stock', 'Stock list', 'Stock list'], standing: ['buying', 'Orders', 'Orders'], deliveries: ['buying', 'Orders', 'Orders'], suppliers: ['buying', 'Suppliers', 'Suppliers'], supplier: ['buying', 'Suppliers', 'Suppliers'], menus: ['menu', 'Menu', 'Menu'], menuedit: ['menus', undefined, 'Menus'], prephist: ['recipes', 'Batch prep', 'Batch prep'], bookset: ['bookings', undefined, 'Table booking'], cltemplates: ['checks', 'Checklists', 'Checklists'], audtemplates: ['checks', 'Audits', 'Audits'], report: ['reports', undefined, 'Reports'] };
 const AREAS = [
@@ -718,7 +718,7 @@ const TABS = {
   team: ['Staff','Time clock','Timesheets','Payroll','Training','Documents'], rota: ['Rota','Availability and leave'],
   checks: ['Checklists','Audits'], compliance: ['Documents','Reports'],
   finance: ['Bills','Payroll'],
-  reports: [], report: [],
+  reports: ['Overview','Sales','Costs and profit','Stock and buying','Team and operations','Data'], report: [],
   settings: [],
   ordersheet: [], dish: ['Menu item','Recipe'], stockhist: [], standing: [], deliveries: [], supplier: [], suppliers: [], stocktakes: [], menuedit: [], prephist: [], person: ['Overview','Schedule','Compliance'], cltemplates: [], audtemplates: []
 };
@@ -970,7 +970,8 @@ class Component extends DCLogic {
     if (v === 'reports' && s.view === 'reports') { const cats = []; REPORTS.forEach((r) => { if (!cats.includes(r[1])) cats.push(r[1]); });
       const imp = this.H(() => this.dr('Data', 'Import data', { noBack: true, why: 'You see a preview before anything changes. Nothing is deleted.', sections: [['Bring in', ['Stock items', 'Menu', 'Recipes', 'Suppliers', 'Fixed costs', 'Staff', 'Past sales'].map((n) => ({ text: n, sub: 'CSV or spreadsheet', actLabel: 'Import', fn: () => this.md('Import ' + n.toLowerCase(), { inputs: [['File', 'Choose a spreadsheet']], ok: 'Preview' }) }))]] }));
       const exp = this.H(() => this.dr('Data', 'Export data', { noBack: true, sections: [['Take out', ['Sales', 'Bills', 'Waste', 'Bookings', 'Stock valuation', 'Timesheets and payroll', 'Everything (accountant pack)'].map((n) => ({ text: n, sub: 'Any period · Excel, CSV or PDF', actLabel: 'Export', fn: () => this.toast(n + ' downloaded') }))]] }));
-      return C('list', { search: 'Search reports', groups: cats.map((c) => G(c, REPORTS.filter((r) => r[1] === c).map((r) => I(r[0], r[4], { open: this.H(() => this.openReport(r[0])) })))).concat([G('Your data', [I('Import data', 'Stock, menu, recipes, suppliers, fixed costs, staff, past sales', { open: imp }), I('Export data', 'Sales, bills, waste, bookings, payroll and more, for any period', { open: exp })])]) }); }
+      if (tab === 'Data') return C('list', { groups: [G('Your data', [I('Import data', 'Stock, menu, recipes, suppliers, fixed costs, staff, past sales', { open: imp }), I('Export data', 'Sales, bills, waste, bookings, payroll and more, for any period', { open: exp })])] });
+      return C('list', { search: 'Search reports', groups: [G(tab, REPORTS.filter((r) => r[1] === tab).map((r) => I(r[0], r[4], { open: this.H(() => this.openReport(r[0])) })))] }); }
     return null;
   }
   standingDrawer(n) { return this.D('Standing order', n, { inputs: [['Repeats', 'Every Mon and Thu'], ['Makes the draft', 'The morning before'], ['Lines', '24 Brioche Burger Buns, 6 Sourdough Loaves']], buttons: [{ label: 'Pause', fn: this.H(() => { this.closeAll(); this.toast('Paused', { undo: true }); }) }, { label: 'Save', pri: true, fn: this.H(() => { this.closeAll(); this.toast('Standing order saved'); }) }] }); }
