@@ -430,7 +430,12 @@
 
 .mbody.dash{overflow:auto;padding-bottom:28px;gap:14px}
 .mbody.dash::-webkit-scrollbar{width:0}
-.kpis.dk{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.kpis.dk4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.dk4 .kmid{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}.dk4 .kf{white-space:nowrap}.dk4 .kpc{font:500 13px 'Geist Mono',monospace;color:#5B6B7F;margin-left:6px;letter-spacing:0}
+.dg2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.dg3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr);gap:14px;align-items:start}
+.dg2 .pchart{height:auto!important}
+.pneeds .rows .row .rt{min-width:0}.pneeds .rt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .dk .kpi{min-width:0}
 .dk .kmid{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 .dk .kfoot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -447,9 +452,9 @@
 .pl.tot{box-shadow:none;height:44px;font-weight:600}.pl.tot .a{font-size:16px}
 .pl i{font-style:normal;color:#5B6B7F;font-weight:400;font-size:12px;margin-left:6px}
 .tsell{display:flex;flex-direction:column;padding:4px 16px 12px}
-.ts{display:grid;grid-template-columns:22px 1fr 120px 58px 70px;align-items:center;gap:10px;height:42px;font-size:13.5px;box-shadow:inset 0 -1px 0 #EDF1F5}
+.ts{display:grid;grid-template-columns:18px minmax(0,1fr) 64px 58px;align-items:center;gap:10px;height:42px;font-size:13.5px;box-shadow:inset 0 -1px 0 #EDF1F5}
 .ts .rk{font:500 12px 'Geist Mono',monospace;color:#8A97A8}
-.ts .q,.ts .a{text-align:right;font:500 13px 'Geist Mono',monospace}.ts .q{color:#5B6B7F}
+.ts .q,.ts .a{white-space:nowrap;text-align:right;font:500 13px 'Geist Mono',monospace}.ts .q{color:#5B6B7F}
 .ts .bb{height:6px;border-radius:99px;background:#EDF1F5;overflow:hidden}.ts .bb i{display:block;height:100%;border-radius:99px;background:#1FB6A6}
 .sos{display:flex;flex-direction:column;padding:4px 16px 12px}
 .so{display:flex;align-items:center;gap:12px;padding:10px 0;box-shadow:inset 0 -1px 0 #EDF1F5}
