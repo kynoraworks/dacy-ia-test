@@ -34,7 +34,7 @@
   <span class="seg" id="dirs"></span>
   <span class="seg" id="pages"></span>
   <span class="grow"></span>
-  <span class="hint">1 2 3 switch design · H hide this bar</span>
+  <span class="hint">1–4 switch design · H hide this bar</span>
   <a class="back" href="/">IA test</a>
 </div>
 <button id="show">Show bar (H)</button>
@@ -42,14 +42,14 @@
 <div id="toast"></div>
 <script>
 (function () {
-  var DIRS = [['1', 'The pass'], ['2', 'Soft shell'], ['3', 'Tactile minimal']];
+  var DIRS = [['1', 'The pass'], ['2', 'Soft shell'], ['3', 'Tactile minimal'], ['4', 'Night shift']];
   var PAGES = [['home', 'Home'], ['stock', 'Stock'], ['bills', 'Buying'], ['rota', 'Schedule'], ['book', 'Table booking']];
   var NAV = { 'Home': 'home', 'Stock': 'stock', 'Buying': 'bills', 'Schedule': 'rota', 'Table booking': 'book' };
   var BASE = { home: 'home', ask: 'home', search: 'home', stock: 'stock', stockd: 'stock', bills: 'bills', bill: 'bills', rota: 'rota', book: 'book', bookd: 'book' };
   var ROW = { stock: 'stockd', bills: 'bill', book: 'bookd' };
   var st = { d: '1', s: 'home' };
   var h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('d') && /^[123]$/.test(h.get('d'))) st.d = h.get('d');
+  if (h.get('d') && /^[1234]$/.test(h.get('d'))) st.d = h.get('d');
   if (h.get('s') && BASE[h.get('s')]) st.s = h.get('s');
   var f = document.getElementById('f'), wrap = document.getElementById('wrap'), tt;
   function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 1800); }
@@ -69,7 +69,7 @@
     wrap.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
   }
   function key(k) {
-    if (k === '1' || k === '2' || k === '3') { st.d = k; render(); }
+    if (k === '1' || k === '2' || k === '3' || k === '4') { st.d = k; render(); }
     else if (k === 'h' || k === 'H') { document.body.classList.toggle('hide'); fit(); }
     else if (k === 'Escape' && BASE[st.s] !== st.s) { st.s = BASE[st.s]; render(); }
   }
