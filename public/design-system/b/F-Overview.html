@@ -4,72 +4,419 @@
 body{margin:0}
 .mono{font-family:'Geist Mono',ui-monospace,monospace}
 </style>
-<style>html,body{background:#EEF1F4}</style></head><body>
-<div style="width: 1440px; height: 1300px; box-sizing: border-box; padding: 48px 56px; background: #EEF1F4; font-family: Geist, system-ui, sans-serif; color: #14283D; display: flex; flex-direction: column; gap: 16px">
-  <div style="display: flex; justify-content: space-between; align-items: flex-end; height: 72px; margin-bottom: 4px">
-    <div style="display: flex; flex-direction: column; gap: 9px">
-      <h1 style="margin: 0; font-size: 32px; line-height: 1; font-weight: 400; letter-spacing: -1.28px">Foundations</h1>
-      <div style="font-size: 15px; color: #5B6B7F">Dacy design system · Soft tactile · light</div>
-    </div>
-    <div style="display: flex; gap: 8px; padding: 4px; border-radius: 14px; background: #ECEFF3">
-      <span style="height: 30px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 500; display: flex; align-items: center; box-shadow: 0 0 0 1px rgba(16,24,40,.06), 0 1px 3px -1px rgba(16,24,40,.08)">v0.4</span>
-      <span style="height: 30px; padding: 0 12px; font-size: 14px; color: #4A5A6E; display: flex; align-items: center">21 Dec 2026</span>
-    </div>
-  </div>
+<style>html,body{background:#EEF1F4;margin:0}</style></head><body>
+<div style="width: 1440px; height: auto; box-sizing: border-box; padding: 32px; background: rgb(238, 241, 244); font-family: Geist, system-ui, sans-serif; color: rgb(20, 40, 61); display: flex; flex-direction: column; gap: 16px; min-height: 0px;">
+  
 
   <div style="display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px">
     <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px">
       <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Colour</h2>
-      <sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+      
         <div style="display: flex; flex-direction: column; gap: 8px">
-          <div style="font-size: 13.5px; color: #5B6B7F">{{g.name}}</div>
+          <div style="font-size: 13.5px; color: #5B6B7F">Brand and accent · stand-in until the palette lands</div>
           <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
-            <sc-for list="{{g.items}}" as="c" hint-placeholder-count="5">
+            
               <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
-                <div style="height: 40px; border-radius: 11px; background: {{c.hex}}; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="height: 40px; border-radius: 11px; background: #14283D; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
                 <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
-                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">{{c.name}}</div>
-                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">{{c.hex}}</div>
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">brand</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#14283D</div>
                 </div>
               </div>
-            </sc-for>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #34506D; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">brand-top</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#34506D</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #0A1929; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">brand-pressed</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#0A1929</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #1FB6A6; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">accent</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#1FB6A6</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #0F7A6E; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">accent-ink</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#0F7A6E</div>
+                </div>
+              </div>
+            
           </div>
         </div>
-      </sc-for>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 13.5px; color: #5B6B7F">Surfaces</div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #EEF1F4; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">surface-page</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#EEF1F4</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">surface-raised</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#FFFFFF</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #F3F5F8; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">surface-well</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#F3F5F8</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #E2E6EB; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">surface-chip</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#E2E6EB</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #ECEFF3; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">surface-seg</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#ECEFF3</div>
+                </div>
+              </div>
+            
+          </div>
+        </div>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 13.5px; color: #5B6B7F">Text and lines</div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #14283D; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">ink</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#14283D</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #2A3B50; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">ink-soft</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#2A3B50</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #5B6B7F; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">ink-muted</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#5B6B7F</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #DCE1E7; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">border</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#DCE1E7</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #F0F2F5; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">divider</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#F0F2F5</div>
+                </div>
+              </div>
+            
+          </div>
+        </div>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 13.5px; color: #5B6B7F">Status</div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #16704A; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">good</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#16704A</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #8A4B00; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">warn</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#8A4B00</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #B42318; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">bad</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#B42318</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #2452A3; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">info</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#2452A3</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #DDE2E8; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">chart-past</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#DDE2E8</div>
+                </div>
+              </div>
+            
+          </div>
+        </div>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 13.5px; color: #5B6B7F">Status tints</div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #E2F2E9; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">good-bg</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#E2F2E9</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #FCEBD4; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">warn-bg</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#FCEBD4</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #FDE7E5; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">bad-bg</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#FDE7E5</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #E4ECFA; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">info-bg</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#E4ECFA</div>
+                </div>
+              </div>
+            
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: #7E8CA0; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">border-strong</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">#7E8CA0</div>
+                </div>
+              </div>
+            
+          </div>
+        </div>
+      
     </section>
 
     <div style="display: flex; flex-direction: column; gap: 16px">
       <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 14px; display: flex; flex-direction: column">
         <h2 style="margin: 0 0 8px; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Type · Geist, Geist Mono for money and codes</h2>
-        <sc-for list="{{types}}" as="t" hint-placeholder-count="11">
+        
           <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
-            <div style="font-size: 13.5px; font-weight: 500">{{t.name}}</div>
-            <div class="mono" style="font-size: 12px; color: #5B6B7F">{{t.spec}}</div>
-            <div style="{{t.css}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.sample}}</div>
+            <div style="font-size: 13.5px; font-weight: 500">title</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">32 / 400 · −4%</div>
+            <div style="font-size:32px;line-height:36px;font-weight:400;letter-spacing:-1.28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Good afternoon, Sam</div>
           </div>
-        </sc-for>
+        
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">heading</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">21 / 400</div>
+            <div style="font-size:21px;line-height:26px;font-weight:400;letter-spacing:-0.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Rye &amp; Crumb Bakery</div>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">subheading</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">18 / 400</div>
+            <div style="font-size:18px;line-height:24px;font-weight:400;letter-spacing:-0.36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Needs you</div>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">body</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">15 / 22 · 400</div>
+            <div style="font-size:15px;line-height:22px;color:#2A3B50; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Rye &amp; Crumb cut-off at 14:00</div>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">body-strong</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">15 / 22 · 500</div>
+            <div style="font-size:15px;line-height:22px;font-weight:500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Approve bill</div>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">small</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">13.5 / 19 · 400</div>
+            <div style="font-size:13.5px;line-height:19px;color:#5B6B7F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">2 items suggested · £39.60</div>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">caption</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">12.5 / 16 · 500</div>
+            <div style="font-size:12.5px;line-height:16px;font-weight:500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Order · On target</div>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">figure-lg</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">32 / 600 · −4%</div>
+            <div style="font-size:32px;line-height:32px;font-weight:600;letter-spacing:-1.28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">£1,284</div>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">mono</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">Mono 14 · 500</div>
+            <div style="font-family:Geist Mono,monospace;font-size:14px;font-weight:500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">£343.33 · RC-1182</div>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">mono-sm</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">Mono 12.5 · 400</div>
+            <div style="font-family:Geist Mono,monospace;font-size:12.5px;color:#5B6B7F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">TODAY · SO FAR</div>
+          </div>
+        
       </section>
 
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
         <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px; display: flex; flex-direction: column; gap: 9px">
           <h2 style="margin: 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Spacing</h2>
-          <sc-for list="{{spaces}}" as="s" hint-placeholder-count="8">
+          
             <div style="display: grid; grid-template-columns: 70px 38px minmax(0, 1fr); align-items: center; gap: 8px">
-              <div style="font-size: 13px; font-weight: 500">{{s.name}}</div>
-              <div class="mono" style="font-size: 12px; color: #5B6B7F">{{s.v}}</div>
-              <div style="height: 10px; width: {{s.v}}; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
+              <div style="font-size: 13px; font-weight: 500">space-1</div>
+              <div class="mono" style="font-size: 12px; color: #5B6B7F">4px</div>
+              <div style="height: 10px; width: 4px; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
             </div>
-          </sc-for>
+          
+            <div style="display: grid; grid-template-columns: 70px 38px minmax(0, 1fr); align-items: center; gap: 8px">
+              <div style="font-size: 13px; font-weight: 500">space-2</div>
+              <div class="mono" style="font-size: 12px; color: #5B6B7F">8px</div>
+              <div style="height: 10px; width: 8px; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
+            </div>
+          
+            <div style="display: grid; grid-template-columns: 70px 38px minmax(0, 1fr); align-items: center; gap: 8px">
+              <div style="font-size: 13px; font-weight: 500">space-3</div>
+              <div class="mono" style="font-size: 12px; color: #5B6B7F">12px</div>
+              <div style="height: 10px; width: 12px; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
+            </div>
+          
+            <div style="display: grid; grid-template-columns: 70px 38px minmax(0, 1fr); align-items: center; gap: 8px">
+              <div style="font-size: 13px; font-weight: 500">space-4</div>
+              <div class="mono" style="font-size: 12px; color: #5B6B7F">16px</div>
+              <div style="height: 10px; width: 16px; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
+            </div>
+          
+            <div style="display: grid; grid-template-columns: 70px 38px minmax(0, 1fr); align-items: center; gap: 8px">
+              <div style="font-size: 13px; font-weight: 500">space-5</div>
+              <div class="mono" style="font-size: 12px; color: #5B6B7F">20px</div>
+              <div style="height: 10px; width: 20px; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
+            </div>
+          
+            <div style="display: grid; grid-template-columns: 70px 38px minmax(0, 1fr); align-items: center; gap: 8px">
+              <div style="font-size: 13px; font-weight: 500">space-6</div>
+              <div class="mono" style="font-size: 12px; color: #5B6B7F">22px</div>
+              <div style="height: 10px; width: 22px; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
+            </div>
+          
+            <div style="display: grid; grid-template-columns: 70px 38px minmax(0, 1fr); align-items: center; gap: 8px">
+              <div style="font-size: 13px; font-weight: 500">space-7</div>
+              <div class="mono" style="font-size: 12px; color: #5B6B7F">26px</div>
+              <div style="height: 10px; width: 26px; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
+            </div>
+          
+            <div style="display: grid; grid-template-columns: 70px 38px minmax(0, 1fr); align-items: center; gap: 8px">
+              <div style="font-size: 13px; font-weight: 500">space-8</div>
+              <div class="mono" style="font-size: 12px; color: #5B6B7F">32px</div>
+              <div style="height: 10px; width: 32px; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
+            </div>
+          
         </section>
         <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px; display: flex; flex-direction: column; gap: 10px">
           <h2 style="margin: 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Radius</h2>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px">
-            <sc-for list="{{radii}}" as="r" hint-placeholder-count="9">
+            
               <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
-                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: {{r.v}}"></div>
-                <div style="font-size: 11.5px; font-weight: 500">{{r.name}} · <span class="mono" style="color: #5B6B7F; font-weight: 400">{{r.v}}</span></div>
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: 5px"></div>
+                <div style="font-size: 11.5px; font-weight: 500">xs · <span class="mono" style="color: #5B6B7F; font-weight: 400">5px</span></div>
               </div>
-            </sc-for>
+            
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: 7px"></div>
+                <div style="font-size: 11.5px; font-weight: 500">tag · <span class="mono" style="color: #5B6B7F; font-weight: 400">7px</span></div>
+              </div>
+            
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: 10px"></div>
+                <div style="font-size: 11.5px; font-weight: 500">sm · <span class="mono" style="color: #5B6B7F; font-weight: 400">10px</span></div>
+              </div>
+            
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: 12px"></div>
+                <div style="font-size: 11.5px; font-weight: 500">md · <span class="mono" style="color: #5B6B7F; font-weight: 400">12px</span></div>
+              </div>
+            
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: 14px"></div>
+                <div style="font-size: 11.5px; font-weight: 500">lg · <span class="mono" style="color: #5B6B7F; font-weight: 400">14px</span></div>
+              </div>
+            
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: 18px"></div>
+                <div style="font-size: 11.5px; font-weight: 500">xl · <span class="mono" style="color: #5B6B7F; font-weight: 400">18px</span></div>
+              </div>
+            
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: 24px"></div>
+                <div style="font-size: 11.5px; font-weight: 500">2xl · <span class="mono" style="color: #5B6B7F; font-weight: 400">24px</span></div>
+              </div>
+            
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: 30px"></div>
+                <div style="font-size: 11.5px; font-weight: 500">3xl · <span class="mono" style="color: #5B6B7F; font-weight: 400">30px</span></div>
+              </div>
+            
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: 999px"></div>
+                <div style="font-size: 11.5px; font-weight: 500">pill · <span class="mono" style="color: #5B6B7F; font-weight: 400">999px</span></div>
+              </div>
+            
           </div>
         </section>
       </div>
@@ -79,13 +426,49 @@ body{margin:0}
   <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px">
     <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Depth · no borders, soft two-layer shadows</h2>
     <div style="background: #EEF1F4; border-radius: 18px; padding: 22px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px; align-items: start">
-      <sc-for list="{{elev}}" as="e" hint-placeholder-count="7">
+      
         <div style="display: flex; flex-direction: column; gap: 8px">
-          <div style="height: 76px; border-radius: {{e.r}}; background: {{e.bg}}; box-shadow: {{e.sh}}"></div>
-          <div style="font-size: 13.5px; font-weight: 500; margin-top: 4px">{{e.name}}</div>
-          <div style="font-size: 12.5px; line-height: 16px; color: #5B6B7F">{{e.use}}</div>
+          <div style="height: 76px; border-radius: 14px; background: #E2E6EB; box-shadow: inset 0 1px 3px rgba(16,24,40,.12), inset 0 0 0 1px rgba(16,24,40,.04)"></div>
+          <div style="font-size: 13.5px; font-weight: 500; margin-top: 4px">chip-inset</div>
+          <div style="font-size: 12.5px; line-height: 16px; color: #5B6B7F">Search, grey chips</div>
         </div>
-      </sc-for>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 76px; border-radius: 18px; background: #F3F5F8; box-shadow: inset 0 1px 2px rgba(16,24,40,.05)"></div>
+          <div style="font-size: 13.5px; font-weight: 500; margin-top: 4px">well-inset</div>
+          <div style="font-size: 12.5px; line-height: 16px; color: #5B6B7F">Wells inside panels</div>
+        </div>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 76px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #DCE1E7, 0 1px 2px rgba(16,24,40,.05)"></div>
+          <div style="font-size: 13.5px; font-weight: 500; margin-top: 4px">ring</div>
+          <div style="font-size: 12.5px; line-height: 16px; color: #5B6B7F">Secondary buttons, inputs</div>
+        </div>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 76px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(16,24,40,.06), 0 1px 3px -1px rgba(16,24,40,.08)"></div>
+          <div style="font-size: 13.5px; font-weight: 500; margin-top: 4px">raise-1</div>
+          <div style="font-size: 12.5px; line-height: 16px; color: #5B6B7F">Selected segment, tab, nav item</div>
+        </div>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 76px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 18px -8px rgba(16,24,40,.16)"></div>
+          <div style="font-size: 13.5px; font-weight: 500; margin-top: 4px">raise-2</div>
+          <div style="font-size: 12.5px; line-height: 16px; color: #5B6B7F">Menus, popovers, the search dropdown</div>
+        </div>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 76px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16)"></div>
+          <div style="font-size: 13.5px; font-weight: 500; margin-top: 4px">panel</div>
+          <div style="font-size: 12.5px; line-height: 16px; color: #5B6B7F">White panels</div>
+        </div>
+      
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 76px; border-radius: 30px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 2px 4px rgba(16,24,40,.04), 0 40px 80px -24px rgba(16,24,40,.35)"></div>
+          <div style="font-size: 13.5px; font-weight: 500; margin-top: 4px">raise-3</div>
+          <div style="font-size: 12.5px; line-height: 16px; color: #5B6B7F">Drawers, modals</div>
+        </div>
+      
     </div>
   </section>
 </div>
