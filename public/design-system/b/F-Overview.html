@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Colour, type, spacing, radius, depth</title><style>@font-face{font-family:Geist;src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900}@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono.woff2) format("woff2");font-weight:100 900}</style>
+
+<style>
+body{margin:0}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+</style>
+<style>html,body{background:#EEF1F4}</style></head><body>
+<div style="width: 1440px; height: 1300px; box-sizing: border-box; padding: 48px 56px; background: #EEF1F4; font-family: Geist, system-ui, sans-serif; color: #14283D; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; height: 72px; margin-bottom: 4px">
+    <div style="display: flex; flex-direction: column; gap: 9px">
+      <h1 style="margin: 0; font-size: 32px; line-height: 1; font-weight: 400; letter-spacing: -1.28px">Foundations</h1>
+      <div style="font-size: 15px; color: #5B6B7F">Dacy design system · Soft tactile · light</div>
+    </div>
+    <div style="display: flex; gap: 8px; padding: 4px; border-radius: 14px; background: #ECEFF3">
+      <span style="height: 30px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 500; display: flex; align-items: center; box-shadow: 0 0 0 1px rgba(16,24,40,.06), 0 1px 3px -1px rgba(16,24,40,.08)">v0.4</span>
+      <span style="height: 30px; padding: 0 12px; font-size: 14px; color: #4A5A6E; display: flex; align-items: center">21 Dec 2026</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px">
+    <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Colour</h2>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 13.5px; color: #5B6B7F">{{g.name}}</div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{g.items}}" as="c" hint-placeholder-count="5">
+              <div style="background: #F3F5F8; border-radius: 16px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 6px; display: flex; flex-direction: column; gap: 6px">
+                <div style="height: 40px; border-radius: 11px; background: {{c.hex}}; box-shadow: 0 1px 2px rgba(16,24,40,.08)"></div>
+                <div style="padding: 0 4px 2px; display: flex; flex-direction: column; gap: 1px">
+                  <div style="font-size: 12.5px; line-height: 16px; font-weight: 500">{{c.name}}</div>
+                  <div class="mono" style="font-size: 11.5px; line-height: 14px; color: #5B6B7F">{{c.hex}}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 14px; display: flex; flex-direction: column">
+        <h2 style="margin: 0 0 8px; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Type · Geist, Geist Mono for money and codes</h2>
+        <sc-for list="{{types}}" as="t" hint-placeholder-count="11">
+          <div style="display: grid; grid-template-columns: 100px 132px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; box-shadow: inset 0 1px 0 #F0F2F5">
+            <div style="font-size: 13.5px; font-weight: 500">{{t.name}}</div>
+            <div class="mono" style="font-size: 12px; color: #5B6B7F">{{t.spec}}</div>
+            <div style="{{t.css}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.sample}}</div>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px; display: flex; flex-direction: column; gap: 9px">
+          <h2 style="margin: 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Spacing</h2>
+          <sc-for list="{{spaces}}" as="s" hint-placeholder-count="8">
+            <div style="display: grid; grid-template-columns: 70px 38px minmax(0, 1fr); align-items: center; gap: 8px">
+              <div style="font-size: 13px; font-weight: 500">{{s.name}}</div>
+              <div class="mono" style="font-size: 12px; color: #5B6B7F">{{s.v}}</div>
+              <div style="height: 10px; width: {{s.v}}; background: linear-gradient(180deg,#34506D,#14283D); border-radius: 3px"></div>
+            </div>
+          </sc-for>
+        </section>
+        <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Radius</h2>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px">
+            <sc-for list="{{radii}}" as="r" hint-placeholder-count="9">
+              <div style="display: flex; flex-direction: column; gap: 4px; align-items: center">
+                <div style="width: 52px; height: 40px; background: #F3F5F8; box-shadow: inset 0 0 0 1.5px #7E8CA0; border-radius: {{r.v}}"></div>
+                <div style="font-size: 11.5px; font-weight: 500">{{r.name}} · <span class="mono" style="color: #5B6B7F; font-weight: 400">{{r.v}}</span></div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Depth · no borders, soft two-layer shadows</h2>
+    <div style="background: #EEF1F4; border-radius: 18px; padding: 22px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px; align-items: start">
+      <sc-for list="{{elev}}" as="e" hint-placeholder-count="7">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 76px; border-radius: {{e.r}}; background: {{e.bg}}; box-shadow: {{e.sh}}"></div>
+          <div style="font-size: 13.5px; font-weight: 500; margin-top: 4px">{{e.name}}</div>
+          <div style="font-size: 12.5px; line-height: 16px; color: #5B6B7F">{{e.use}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+<script>parent.postMessage({dsH: document.body.scrollHeight, n: "F-Overview"}, "*")</script></body></html>

@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Button</title><style>@font-face{font-family:Geist;src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900}@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono.woff2) format("woff2");font-weight:100 900}</style>
+
+<style>
+body{margin:0}
+button{font-family:Geist,system-ui,sans-serif}
+</style>
+<style>html,body{background:#EEF1F4}</style></head><body>
+<div style="width: 1440px; height: 1180px; box-sizing: border-box; padding: 48px 56px; background: #EEF1F4; font-family: Geist, system-ui, sans-serif; color: #14283D; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; height: 72px; margin-bottom: 4px">
+    <div style="display: flex; flex-direction: column; gap: 9px">
+      <h1 style="margin: 0; font-size: 32px; line-height: 1; font-weight: 400; letter-spacing: -1.28px">Button</h1>
+      <div style="font-size: 15px; color: #5B6B7F">Actions · P0 · starts one action, named by a verb and the thing it acts on</div>
+    </div>
+    <div style="font-size: 14px; color: #5B6B7F">Spec draft · 21 Dec 2026</div>
+  </div>
+
+  <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Variants × states · md, 44px, 14px corners</h2>
+    <div style="background: #F3F5F8; border-radius: 18px; box-shadow: inset 0 1px 2px rgba(16,24,40,.05); padding: 18px 20px; display: grid; grid-template-columns: 150px repeat(6, minmax(0, 1fr)); gap: 18px 14px; align-items: center">
+      <div></div>
+      <div style="font-size: 13.5px; color: #5B6B7F">Default</div>
+      <div style="font-size: 13.5px; color: #5B6B7F">Hover</div>
+      <div style="font-size: 13.5px; color: #5B6B7F">Pressed</div>
+      <div style="font-size: 13.5px; color: #5B6B7F">Focus</div>
+      <div style="font-size: 13.5px; color: #5B6B7F">Disabled</div>
+      <div style="font-size: 13.5px; color: #5B6B7F">Loading</div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <div style="font-size: 15px; font-weight: 500">{{r.name}}</div>
+          <div style="font-size: 13px; line-height: 17px; color: #5B6B7F">{{r.use}}</div>
+        </div>
+        <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6">
+          <div><button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 14px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; white-space: nowrap; background: {{c.bg}}; color: {{c.fg}}; box-shadow: {{c.sh}}; transform: {{c.tf}}"><sc-if value="{{c.spin}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="26 12" stroke-linecap="round"></circle></svg></sc-if><sc-if value="{{c.warn}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Zm0 6v5m0 3v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>{{c.label}}</button></div>
+        </sc-for>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px">
+    <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Sizes, where they live</h2>
+      <div style="display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: center">
+        <div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 15px; font-weight: 500">sm · 38</div><div style="font-size: 13px; color: #5B6B7F">12px corners · rows</div></div>
+        <div style="display: flex; align-items: center; gap: 14px; height: 66px; padding: 0 14px 0 10px; border-radius: 18px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #F0F2F5">
+          <div style="width: 46px; height: 46px; border-radius: 14px; background: #F1F3F6; box-shadow: inset 0 1px 2px rgba(16,24,40,.06); display: grid; place-items: center"><div style="width: 30px; height: 30px; border-radius: 9px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,.08); display: grid; place-items: center; color: #B42318"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 3px"><div style="font-size: 15px">2 entries to approve</div><div style="font-size: 13.5px; color: #5B6B7F">Brioche buns, potatoes · £8.20</div></div>
+          <button type="button" style="height: 38px; min-width: 76px; padding: 0 16px; border: 0; border-radius: 12px; font-size: 14px; font-weight: 500; background: #FFFFFF; color: #14283D; box-shadow: inset 0 0 0 1px #DCE1E7, 0 1px 2px rgba(16,24,40,.05)">View</button>
+          <button type="button" style="height: 38px; min-width: 76px; padding: 0 16px; border: 0; border-radius: 12px; font-size: 14px; font-weight: 500; color: #FFFFFF; background: linear-gradient(180deg,#34506D 0%,#14283D 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 2px rgba(15,34,54,.3), 0 8px 16px -6px rgba(15,34,54,.45)">Approve</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 15px; font-weight: 500">md · 44</div><div style="font-size: 13px; color: #5B6B7F">14px corners · headers</div></div>
+        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: 66px; padding: 0 14px; border-radius: 18px; background: #EEF1F4">
+          <button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 14px; font-size: 15px; font-weight: 500; background: #FFFFFF; color: #14283D; display: inline-flex; align-items: center; gap: 8px; box-shadow: inset 0 0 0 1px #DCE1E7, 0 1px 2px rgba(16,24,40,.05)"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>Ask Dacy</button>
+          <button type="button" style="height: 44px; padding: 0 14px 0 18px; border: 0; border-radius: 14px; font-size: 15px; font-weight: 500; color: #FFFFFF; display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(180deg,#34506D 0%,#14283D 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 2px rgba(15,34,54,.3), 0 8px 16px -6px rgba(15,34,54,.45)"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>New<span style="width: 1px; height: 18px; background: rgba(255,255,255,.2)"></span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 15px; font-weight: 500">lg · 52</div><div style="font-size: 13px; color: #5B6B7F">16px corners · drawer footer</div></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 84px; padding: 0 18px; border-radius: 18px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #F0F2F5">
+          <button type="button" style="height: 52px; padding: 0 10px; border: 0; border-radius: 16px; font-size: 16px; font-weight: 500; background: transparent; color: #B42318; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Zm0 6v5m0 3v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Dispute</button>
+          <button type="button" style="flex: 1; height: 52px; border: 0; border-radius: 16px; font-size: 16px; font-weight: 500; background: #FFFFFF; color: #14283D; box-shadow: inset 0 0 0 1px #DCE1E7, 0 1px 2px rgba(16,24,40,.05)">View original</button>
+          <button type="button" style="flex: 1; height: 52px; border: 0; border-radius: 16px; font-size: 16px; font-weight: 500; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(180deg,#34506D 0%,#14283D 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 2px rgba(15,34,54,.3), 0 8px 16px -6px rgba(15,34,54,.45)"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Approve bill</button>
+        </div>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Icon buttons</h2>
+        <div style="display: flex; gap: 26px; align-items: flex-end">
+          <div style="display: flex; flex-direction: column; gap: 8px; align-items: center"><button type="button" aria-label="Close" style="width: 44px; height: 44px; border: 0; border-radius: 14px; background: #FFFFFF; color: #14283D; box-shadow: inset 0 0 0 1px #DCE1E7; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></button><div style="font-size: 13px; color: #5B6B7F">Close · 44 square</div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px; align-items: center"><button type="button" aria-label="More" style="width: 44px; height: 44px; border: 0; border-radius: 14px; background: #FFFFFF; color: #14283D; box-shadow: inset 0 0 0 1px #DCE1E7, 0 1px 2px rgba(16,24,40,.05); display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="19" r="1.6" fill="currentColor"></circle></svg></button><div style="font-size: 13px; color: #5B6B7F">More · 44 square</div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px; align-items: center"><div style="display: flex; gap: 6px"><button type="button" aria-label="Previous" style="width: 38px; height: 38px; border: 0; border-radius: 12px; background: #FFFFFF; color: #14283D; box-shadow: inset 0 0 0 1px #DCE1E7, 0 1px 2px rgba(16,24,40,.05); display: grid; place-items: center"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button type="button" aria-label="Next" style="width: 38px; height: 38px; border: 0; border-radius: 12px; background: #FFFFFF; color: #14283D; box-shadow: inset 0 0 0 1px #DCE1E7, 0 1px 2px rgba(16,24,40,.05); display: grid; place-items: center"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div><div style="font-size: 13px; color: #5B6B7F">Prev, next · 38</div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px; align-items: center"><button type="button" style="height: 38px; padding: 0 14px; border: 0; border-radius: 12px; background: #E2E6EB; color: #14283D; font-size: 14px; font-weight: 500">Category <span style="color: #3A4A5F; font-weight: 400">All</span></button><div style="font-size: 13px; color: #5B6B7F">Filter on grey</div></div>
+        </div>
+      </section>
+
+      <section style="background: #FFFFFF; border-radius: 24px; box-shadow: 0 0 0 1px rgba(16,24,40,.05), 0 1px 2px rgba(16,24,40,.03), 0 8px 22px -16px rgba(16,24,40,.16); padding: 18px 22px 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0 0 2px; font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -0.36px">Rules</h2>
+        <sc-for list="{{rules}}" as="d" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 160px 150px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 44px; box-shadow: inset 0 1px 0 #F0F2F5; padding-top: 6px">
+            <div style="display: flex; gap: 8px; align-items: center"><span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 7px; background: #E2F2E9; color: #16704A; font-size: 12.5px; font-weight: 500"><i style="width: 7px; height: 7px; border-radius: 2px; background: currentColor"></i>Do</span><span style="font-size: 14px; font-weight: 500; white-space: nowrap">{{d.good}}</span></div>
+            <div style="display: flex; gap: 8px; align-items: center"><span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 7px; background: #FDE7E5; color: #B42318; font-size: 12.5px; font-weight: 500"><i style="width: 7px; height: 7px; border-radius: 2px; background: currentColor"></i>Don’t</span><span style="font-size: 14px; color: #5B6B7F; text-decoration: line-through; white-space: nowrap">{{d.bad}}</span></div>
+            <div style="font-size: 13.5px; line-height: 19px; color: #5B6B7F">{{d.why}}</div>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </div>
+</div>
+<script>parent.postMessage({dsH: document.body.scrollHeight, n: "Button"}, "*")</script></body></html>
