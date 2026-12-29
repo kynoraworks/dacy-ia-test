@@ -786,7 +786,7 @@ section, main { scroll-margin-top: 16px; }
   }
 
   // ------------------------------------------------------------------ clicks
-  const smallText = (el) => { const bt = el && el.closest && el.closest('button, [role="radio"], [role="tab"]'); if (bt) { const t = (bt.innerText || '').trim().split('\n')[0].trim(); return [t || null, bt]; } for (let i = 0; i < 7 && el && el !== document.body; i++, el = el.parentElement) { const r = el.getBoundingClientRect(); if (r.height <= 64 && r.width <= 480) { const t = (el.innerText || '').trim().split('\n')[0].trim(); if (t) return [t, el]; } } return [null, null]; };
+  const smallText = (el) => { const bt = el && el.closest && el.closest('button, [role="radio"], [role="tab"]'); if (bt) { const t = (bt.innerText || '').trim().split('\n')[0].trim(); return [t || bt.getAttribute('aria-label') || null, bt]; } for (let i = 0; i < 7 && el && el !== document.body; i++, el = el.parentElement) { const r = el.getBoundingClientRect(); if (r.height <= 64 && r.width <= 480) { const t = (el.innerText || '').trim().split('\n')[0].trim(); if (t) return [t, el]; } } return [null, null]; };
   function toggleSwitch(el) {
     const on = (el.getAttribute('style') || '').includes('linear-gradient');
     const tmp = document.createElement('div'); tmp.innerHTML = T.sw[on ? 0 : 1]; el.replaceWith(tmp.firstElementChild);
