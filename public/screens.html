@@ -32,6 +32,24 @@ button, input { font-family: inherit; }
 #layer.drawer { pointer-events: none; }
 #layer.drawer #ov { pointer-events: auto; }
 #layer.drawer #ov > div { box-shadow: 0 0 0 1px rgba(16,24,40,.08), -24px 0 48px -20px rgba(16,24,40,.28) !important; }
+#main { transition: margin-right .2s ease-out; }
+body.dock #main { margin-right: var(--dockw, 496px); }
+/* the page reflows when it gets narrow: a docked drawer, or a small laptop */
+#main { container-type: inline-size; container-name: page; }
+@container page (max-width: 900px) {
+  [style*="grid-template-columns: repeat(3, minmax(0, 1fr))"], [style*="grid-template-columns: repeat(4, minmax(0, 1fr))"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [style*="grid-template-columns: repeat(5, minmax(0, 1fr))"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  div:has(> .h-strip) { flex-wrap: wrap; row-gap: 6px; }
+  div:has(> .h-strip) > .h-strip { flex: 1 1 40% !important; box-shadow: none !important; }
+  [data-unl], [data-dup] { flex-wrap: wrap; }
+  [data-unl] > span:nth-child(2), [data-dup] > span:nth-child(2) { flex: 1 1 calc(100% - 40px) !important; }
+  [data-unl] > span:nth-child(n+3) { margin-left: 28px; flex-wrap: wrap; }
+  [style*="gap: 8px; white-space: nowrap"] { flex-wrap: wrap; row-gap: 8px; }
+  [style*="grid-template-columns: 300px minmax(0, 1fr)"] { grid-template-columns: minmax(0, 1fr) !important; }
+}
+#layer.docked #ov > div { box-shadow: 0 0 0 1px rgba(16,24,40,.08), 0 1px 2px rgba(16,24,40,.04) !important; }
+#ov [data-dmode][aria-pressed="true"] { background: #F1F3F6 !important; }
+@media (prefers-reduced-motion: reduce) { #main { transition: none; } }
 .row-active, .row-active:hover { background-color: #EEF3F9 !important; box-shadow: inset 3px 0 0 #14283D, inset 0 1px 0 #F0F2F5 !important; }
 .h-sec, .h-pri, .h-gh, .h-dan, .h-seg, .h-mi, .h-row, .h-nav, .h-tab, .h-arr { transition: background-color .12s, box-shadow .12s, color .12s; cursor: pointer; }
 .h-sec:hover { background-color: #F7F8FA !important; box-shadow: inset 0 0 0 1px #C4CCD6 !important; }
@@ -712,6 +730,7 @@ section, main { scroll-margin-top: 16px; }
     const L = $('#layer'), O = $('#ov');
     if (kind === 'pop' && L.classList.contains('on') && (ovKind === 'drawer' || ovKind === 'modal') && opts.anchor && $('#ov').contains(opts.anchor)) { openPop2(html, opts); return; }
     closePop2(); document.querySelectorAll('.row-active').forEach((r) => r.classList.remove('row-active'));
+    if (kind !== 'drawer' && kind !== 'pop' && kind !== 'tip') { document.body.classList.remove('dock'); L.classList.remove('docked'); }
     L.classList.toggle('drawer', kind === 'drawer');
     O.innerHTML = html; L.classList.add('on'); ovKind = kind; ovHandlers = opts.handlers || {};
     $('#scrim').className = kind === 'pop' || kind === 'tip' ? 'clear' : kind === 'drawer' ? 'none' : '';
@@ -720,7 +739,8 @@ section, main { scroll-margin-top: 16px; }
       // any drawer: full height less 16px top and bottom, header and footer stay, the middle scrolls
       const m = O.firstElementChild; if (m) { m.style.height = 'calc(100vh - 32px)'; m.style.maxHeight = 'calc(100vh - 32px)'; m.style.display = 'flex'; m.style.flexDirection = 'column'; m.style.overflow = 'hidden';
         const kids = [...m.children]; const body = kids.length >= 3 ? kids[1] : kids[kids.length - 1];
-        kids.forEach((k) => { if (k === body) { k.style.flex = '1 1 auto'; k.style.minHeight = '0'; k.style.overflowY = 'auto'; k.style.overscrollBehavior = 'contain'; } else k.style.flex = 'none'; }); } }
+        kids.forEach((k) => { if (k === body) { k.style.flex = '1 1 auto'; k.style.minHeight = '0'; k.style.overflowY = 'auto'; k.style.overscrollBehavior = 'contain'; } else k.style.flex = 'none'; }); }
+      dockButton(O); applyDock(); }
     else if (kind === 'modal') { O.style.cssText = 'top: 50%; left: 50%; transform: translate(-50%, -50%);';
       // any modal, whatever made it: rounded at all four corners, header and footer stay, only the middle scrolls
       const m = O.firstElementChild; if (m) { m.style.maxHeight = 'calc(100vh - 32px)'; m.style.display = 'flex'; m.style.flexDirection = 'column'; m.style.overflow = 'hidden';
@@ -744,7 +764,38 @@ section, main { scroll-margin-top: 16px; }
       const ic = document.createElement('span'); ic.style.cssText = `display: flex; flex: none; color: ${danger ? '#B42318' : '#3A4A5F'}`; ic.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="${hit[1]}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       row.style.gap = '10px'; row.insertBefore(ic, row.firstChild); });
   }
-  function closeOv() { closePop2(); document.querySelectorAll('.row-active').forEach((r) => r.classList.remove('row-active')); $('#layer').classList.remove('drawer'); if (ovKind === 'search' && SD) { const { box, inp } = SD; box.style.zIndex = ''; box.style.background = ''; box.style.boxShadow = ''; inp.value = ''; inp.blur(); SD = null; } $('#layer').classList.remove('on'); $('#ov').innerHTML = ''; ovHandlers = null; ovKind = null; }
+  // ---------------- drawer: float over the page, or dock as a column that pushes the page (remembered for every drawer)
+  const DOCK_KEY = 'dacy.drawerMode';
+  S.dmode = (() => { try { return localStorage.getItem(DOCK_KEY) === 'push' ? 'push' : 'overlay'; } catch (e) { return 'overlay'; } })();
+  const DOCK_IC = { push: 'M4 4h16v16H4zM15 4v16', overlay: 'M8 8h12v12H8zM4 16V4h12' };
+  function dockButton(O) {
+    const m = O.firstElementChild; if (!m || m.querySelector('[data-dmode]')) return;
+    const close = m.querySelector('[aria-label="Close"]'); if (!close) return;
+    const b = close.cloneNode(false); b.setAttribute('data-dmode', ''); b.removeAttribute('aria-label'); b.innerHTML = '';
+    close.parentElement.insertBefore(b, close); close.parentElement.style.gap = close.parentElement.style.gap || '8px';
+    if (getComputedStyle(close.parentElement).display !== 'flex') { const w = document.createElement('div'); w.style.cssText = 'display: flex; gap: 8px; flex: none'; close.parentElement.insertBefore(w, b); w.appendChild(b); w.appendChild(close); }
+    paintDock(b);
+  }
+  function paintDock(b) {
+    const push = S.dmode === 'push', next = push ? 'overlay' : 'push';
+    const lab = push ? 'Float over the page' : 'Dock beside the page';
+    b.setAttribute('aria-label', lab); b.setAttribute('data-tip', lab); b.setAttribute('aria-pressed', push ? 'true' : 'false');
+    b.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="${DOCK_IC[next]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  function applyDock() {
+    const wide = innerWidth >= 1100; const b = $('#ov [data-dmode]'); if (b) b.style.display = wide ? '' : 'none';
+    const on = wide && ovKind === 'drawer' && $('#layer').classList.contains('on') && S.dmode === 'push';
+    const m = $('#ov').firstElementChild; const w = m ? Math.round(m.getBoundingClientRect().width) : 480;
+    document.documentElement.style.setProperty('--dockw', (w + 16) + 'px');
+    document.body.classList.toggle('dock', on); $('#layer').classList.toggle('docked', on);
+  }
+  addEventListener('resize', () => { if (ovKind === 'drawer') applyDock(); });
+  function toggleDock() {
+    S.dmode = S.dmode === 'push' ? 'overlay' : 'push'; try { localStorage.setItem(DOCK_KEY, S.dmode); } catch (e) { }
+    const b = $('#ov [data-dmode]'); if (b) paintDock(b); applyDock();
+    toast(S.dmode === 'push' ? 'Drawers dock beside the page' : 'Drawers float over the page', 'Every drawer opens this way until you switch back', true);
+  }
+  function closeOv() { document.body.classList.remove('dock'); $('#layer').classList.remove('docked'); closePop2(); document.querySelectorAll('.row-active').forEach((r) => r.classList.remove('row-active')); $('#layer').classList.remove('drawer'); if (ovKind === 'search' && SD) { const { box, inp } = SD; box.style.zIndex = ''; box.style.background = ''; box.style.boxShadow = ''; inp.value = ''; inp.blur(); SD = null; } $('#layer').classList.remove('on'); $('#ov').innerHTML = ''; ovHandlers = null; ovKind = null; }
 
   // ================================================================ BUYING: Bills, Orders, Suppliers
   const BUY = { bills: D.buy.bills.map((b) => ({ ...b })), orders: D.buy.orders.map((o) => ({ ...o, lines: o.lines ? o.lines.map((l) => l.slice()) : null })), sups: D.buy.sups.map((x) => ({ ...x })), nextPO: 423, nextBill: 1 };
@@ -2259,6 +2310,7 @@ section, main { scroll-margin-top: 16px; }
     // persona menu
     const pp = t.closest('[data-person]'); if (pp) { S.person = pp.dataset.person; if (S.person === 'staff' || S.person === 'rota') { if (S.page !== 'home') S.page = 'home'; } closeOv(); render(); toast('Viewing as ' + T.persons[S.person][0], T.persons[S.person][1]); return; }
     if (t.closest('#scrim')) { closeOv(); return; }
+    if (t.closest('#ov [data-dmode]')) { toggleDock(); return; }
     // switches and checkboxes anywhere
     let sw = t.closest('span'); while (sw && !isSwitch(sw)) sw = sw.parentElement && sw.parentElement.closest('span');
     if (sw && isSwitch(sw)) { toggleSwitch(sw); return; }
