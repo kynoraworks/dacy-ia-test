@@ -2084,6 +2084,7 @@ h = h.replace('QQOSAY', `Soho · from Square, Deliveroo and Uber Eats · synced 
       const h = pop2H && (pop2H[lab] || menuText(lab)); closePop2(); if (h) h(row); });
   }
   function openOv(html, kind, opts = {}) {
+    { const o_ = $('#ov'); if (o_) { o_.onclick = null; o_.onmouseover = null; } } // a Filter menu's own handlers must not outlive it
     const L = $('#layer'), O = $('#ov');
     if (kind === 'pop' && L.classList.contains('on') && (ovKind === 'drawer' || ovKind === 'modal') && opts.anchor && $('#ov').contains(opts.anchor)) { openPop2(html, opts); return; }
     closePop2(); document.querySelectorAll('.row-active').forEach((r) => r.classList.remove('row-active'));
