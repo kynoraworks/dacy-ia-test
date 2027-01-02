@@ -21,6 +21,10 @@
 .sh-tools button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #14283D; display: grid; place-items: center; cursor: pointer; }
 .sh-sel button[data-ssel] { box-shadow: inset 0 0 0 1.5px #9AA6B5; border-radius: 5px; width: 16px; height: 16px; margin: 0; padding: 0; border: 0; background: #FFFFFF; display: grid; place-items: center; cursor: pointer; }
 .sh-sel button[data-ssel][aria-pressed="true"] { background: #14283D; color: #FFFFFF; box-shadow: none; }
+#app > nav:first-child > * { flex-shrink: 0 !important; }
+@media (max-height: 900px) { #app > nav:first-child { gap: 8px !important; padding-top: 12px !important; padding-bottom: 8px !important; } #app > nav:first-child > div > div[style*="height: 40px"] { height: 34px !important; border-radius: 8px !important; } #app > nav:first-child div[style*="height: 1px"] { margin: 4px 12px !important; } }
+@media (max-height: 760px) { #app > nav:first-child { gap: 4px !important; } #app > nav:first-child > div { gap: 0 !important; } #app > nav:first-child > div > div[style*="height: 40px"] { height: 31px !important; } #app > nav:first-child > div[style*="height: 56px"] { height: 48px !important; gap: 8px !important; } }
+@media (max-width: 1400px) { [data-w], section div[style*="2fr) 100px 128px 88px 128px 144px"], section div[style*="2fr) 100px 130px 90px 130px 144px"] { grid-template-columns: 24px 92px minmax(0, 1fr) 88px 120px 64px 112px 138px !important; gap: 12px !important; } }
 @media (max-width: 1400px) {
   [data-tsrow], [data-thead][style*="12px 156px 148px"] { grid-template-columns: 24px minmax(0, 1fr) 50px 92px 64px 64px 72px 64px 4px 160px 148px !important; }
   [data-tsrow] > * { min-width: 0; max-width: 100%; }
